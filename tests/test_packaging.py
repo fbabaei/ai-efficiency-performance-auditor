@@ -9,6 +9,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingTests(unittest.TestCase):
+    def test_agent_routes_every_optional_skill_with_precedence(self) -> None:
+        agent = (ROOT / ".github" / "agents" / "ai-efficiency-performance-auditor.agent.md").read_text(
+            encoding="utf-8"
+        )
+        for skill in (ROOT / ".github" / "skills").iterdir():
+            if (skill / "SKILL.md").exists():
+                self.assertIn(f"`{skill.name}`", agent, skill.name)
+        self.assertIn("Precedence:", agent)
+
     def test_agent_directory_contains_only_the_definition(self) -> None:
         directory = ROOT / ".github" / "agents"
         self.assertEqual(
