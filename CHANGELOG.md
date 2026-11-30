@@ -2,6 +2,13 @@
 
 ## 0.5.0 - Unreleased
 
+- Default interactive setup to a source-only audit for Copilot Chat. Validate
+  an application-relative entry point and fill it into the shared prompt
+  template, then save an unsent `COPILOT-AUDIT-PROMPT.txt` draft without Scout
+  instructions. Do not overwrite an existing draft, run the audit, or expand
+  auditor permissions. Keep specialist workflows and Scout delivery under More
+  options; non-interactive Scout commands are unchanged. See the
+  [Copilot Chat quick start](docs/quick-start.md#interactive-setup-for-github-copilot-chat).
 - Add separately authorized external behavior capture/scoring, explicit versioned
   execution/OTLP v2 metadata, conservative orchestration analysis, reproducible
   paired uncertainty comparisons and stable external finding records/history.

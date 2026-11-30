@@ -8,6 +8,7 @@ source_repo_url="https://github.com/fbabaei/ai-efficiency-performance-auditor.gi
 source_url_provided=0
 include_service_performance_skill=0
 interactive=0
+quick_start=0
 audit_focus="latency, token/tool-call efficiency, retries"
 focus_provided=0
 audit_email_recipient=""
@@ -29,7 +30,7 @@ Options:
   --skill <name>                Optional skill folder to copy (repeatable)
   --include-service-performance-skill
                                 Also copy service-performance-review skill
-  --interactive                 Choose an audit workflow and generate a Scout prompt
+  --interactive                 Draft a source-only audit for Copilot Chat by default
                                 Default when launched standalone without a target
   --audit-focus <text>          Focus text for generated Scout command
   --audit-email-recipient <mail>
@@ -227,6 +228,24 @@ if [[ "$interactive" -eq 1 ]]; then
   if [[ -z "$target_repo_path" && -z "$target_repo_url" ]]; then
     fail "A target repository URL or local path is required."
   fi
+  while true; do
+    printf '\n  1) Find unnecessary AI work (source only)\n'
+    printf '  2) More options (specialist reviews and Scout delivery)\n'
+    printf '  0) Cancel\n'
+    read_prompt "Choose an audit [1]" choice
+    case "${choice:-1}" in
+      0) echo "Setup cancelled."; exit 0 ;;
+      2) break ;;
+      1)
+        if [[ -n "${audit_email_recipient//[[:space:]]/}" ]]; then
+          echo "Scout delivery requires More options."
+          continue
+        fi
+        quick_start=1
+        break ;;
+      *) echo "Unknown option. Enter a listed number." ;;
+    esac
+  done
   workflow_ids=() workflow_titles=() workflow_skills=() workflow_categories=() categories=()
   heading_color="" number_color="" reset_color=""
   if [[ -t 1 && -n "${TERM:-}" && "$TERM" != dumb && -z "${NO_COLOR:-}" ]]; then
@@ -256,6 +275,16 @@ if [[ "$interactive" -eq 1 ]]; then
   done < "$catalog_root/scripts/audit-workflows.txt"
   [[ -n "${categories[0]+x}" ]] || fail "No workflow categories found."
   selected=""
+  if [[ "$quick_start" -eq 1 ]]; then
+    for i in "${!workflow_ids[@]}"; do
+      if [[ "${workflow_ids[$i]}" == audit-start ]]; then
+        [[ -z "$selected" && -z "${workflow_skills[$i]}" ]] ||
+          fail "Expected one base workflow without skills."
+        selected="$i"
+      fi
+    done
+    [[ -n "$selected" ]] || fail "Expected one base workflow without skills."
+  fi
   while [[ -z "$selected" ]]; do
     printf '\nChoose a workflow category:\n'
     for i in "${!categories[@]}"; do
@@ -319,13 +348,15 @@ if [[ "$interactive" -eq 1 ]]; then
     skills+=("${required_skills[@]}")
   fi
   printf 'Selected: %s. Required skills: %s.\n' "$title" "${required:-none}"
-  if [[ "$focus_provided" -eq 0 ]]; then
+  if [[ "$quick_start" -eq 1 ]]; then
+    if [[ "$focus_provided" -eq 0 ]]; then audit_focus=""; fi
+  elif [[ "$focus_provided" -eq 0 ]]; then
     read_prompt "Additional focus within this workflow (optional)" audit_focus
   fi
-  if [[ "$recipient_provided" -eq 0 ]]; then
+  if [[ "$quick_start" -eq 0 && "$recipient_provided" -eq 0 ]]; then
     read_prompt "Email recipient for Scout delivery (optional)" audit_email_recipient
   fi
-  if [[ -n "${audit_email_recipient//[[:space:]]/}" && "$teams_preference_provided" -eq 0 ]]; then
+  if [[ "$quick_start" -eq 0 && -n "${audit_email_recipient//[[:space:]]/}" && "$teams_preference_provided" -eq 0 ]]; then
     include_teams_notification=0
     read_prompt "Include a Teams completion notification? (y/N)" answer
     case "$answer" in [yY]|[yY][eE][sS]) include_teams_notification=1 ;; esac
@@ -383,6 +414,9 @@ target_agents_dir="${target_repo_path}/.github/agents"
 target_agent="${target_agents_dir}/${agent_name}"
 target_skills_root="${target_repo_path}/.github/skills"
 command_file="${target_repo_path}/SCOUT-AUDIT-COMMAND.txt"
+if [[ "$quick_start" -eq 1 ]]; then
+  command_file="${target_repo_path}/COPILOT-AUDIT-PROMPT.txt"
+fi
 
 # Preflight every requested input and output before creating install paths.
 check_directory "${source_repo_path}/.github"
@@ -423,7 +457,40 @@ compose_scout_command() {
   fi
 }
 
-if [[ "$interactive" -eq 1 ]]; then
+valid_entry_point() {
+  local path="$1" candidate="$target_repo_path" component
+  local invalid='[[:cntrl:]:<>|?*"`]|(^|/)(\.{1,2}|\.[gG][iI][tT])?(/|$)|[. ](/|$)'
+  local components
+  [[ -n "$path" && ! "$path" =~ $invalid ]] || return 1
+  IFS=/ read -r -a components <<< "$path"
+  for component in "${components[@]}"; do
+    candidate="$candidate/$component"
+    [[ ! -L "$candidate" ]] || return 1
+  done
+  [[ -f "$candidate" ]]
+}
+
+if [[ "$quick_start" -eq 1 ]]; then
+  echo "Source only: read code and configuration, not traces. No commands or workloads. Only new reports may be written."
+  while true; do
+    read_prompt "Entry-point file relative to the application checkout (0 to cancel)" entry_point
+    if [[ "$entry_point" == 0 ]]; then echo "Setup cancelled."; exit 0; fi
+    entry_point="${entry_point//\\//}"
+    entry_point="${entry_point#./}"
+    if valid_entry_point "$entry_point"; then break; fi
+    echo "Enter an existing, non-linked file inside the checkout, such as src/app.py."
+  done
+  scenario_placeholder='Audit this scenario: <one task the application performs>.'
+  path_placeholder='<actual entry-point path and function if known>'
+  [[ "$workflow_prompt" == *"$scenario_placeholder"* && "$workflow_prompt" == *"$path_placeholder"* ]] ||
+    fail "The base audit prompt is missing its expected inputs."
+  audit_prompt="${workflow_prompt/"$scenario_placeholder"/Audit one AI request flow.}"
+  printf -v entry_reference '`%s`' "$entry_point"
+  audit_prompt="${audit_prompt/"$path_placeholder"/"$entry_reference"}"
+  if [[ -n "${audit_focus//[[:space:]]/}" ]]; then
+    audit_prompt+=$'\n\n'"Additional focus within the selected scope: $audit_focus"
+  fi
+elif [[ "$interactive" -eq 1 ]]; then
   scout_command="$(printf 'Use this local application repository (do not clone or update it): %s\nUse .github/agents/%s and any explicitly requested skill files as audit guidance. Do not broaden the selected evidence scope.\n\n%s' "$target_repo_path" "$agent_name" "$workflow_prompt")"
   if [[ -n "${audit_focus//[[:space:]]/}" ]]; then
     scout_command+=$'\n\n'"Additional focus within the selected scope: $audit_focus"
@@ -437,6 +504,7 @@ if [[ "$interactive" -eq 1 ]]; then
 else
   scout_command="$(compose_scout_command "$resolved_audit_target" "$audit_focus" "$audit_email_recipient" "$include_teams_notification")"
 fi
+if [[ "$quick_start" -eq 0 ]]; then audit_prompt="$scout_command"; fi
 set -o noclobber
 ensure_directory "$target_agents_dir"
 cat -- "$source_agent" > "$target_agent"
@@ -450,10 +518,15 @@ if [[ -n "${unique_skills[0]+x}" ]]; then
     echo "Copied skill: $skill_name"
   done
 fi
-printf '%s\n' "$scout_command" > "$command_file"
+printf '%s\n' "$audit_prompt" > "$command_file"
 echo
 echo "Bootstrap complete."
 echo "Target repo: $target_repo_path"
+if [[ "$quick_start" -eq 1 ]]; then
+  echo "Copilot Chat draft saved: $command_file"
+  echo "Open the application in VS Code, select AI Efficiency & Performance Auditor, then paste the draft into Copilot Chat. Review it before sending."
+  exit 0
+fi
 echo "Scout command saved: $command_file"
 echo
 if [[ "$interactive" -eq 1 ]]; then

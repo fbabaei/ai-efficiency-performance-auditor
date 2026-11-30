@@ -20,24 +20,22 @@ with GitHub Copilot and custom-agent support enabled.
 1. Run the [interactive bootstrap](../README.md#one-command-bootstrap-for-new-users-auto-shell).
    From a full auditor checkout, use `.\scripts\bootstrap-auditor.cmd -Interactive`
    on Windows or `bash ./scripts/bootstrap-auditor.sh --interactive` on macOS/Linux.
-2. Select your application checkout or enter its Git URL. Choose a category, then
-   a workflow from that category. For example, choose **Measurement and
-   observability** (`4`), then **Observability readiness** (`9`). Setup copies
-   the agent and the skills needed for that workflow. Leave the Scout delivery
-   email blank.
+2. Select your application checkout or enter its Git URL. Press **Enter** for
+   **Find unnecessary AI work (source only)**. Enter the path to the file where
+   one AI request starts, relative to the application checkout (for example,
+   `src/app.py`). You do not need traces or optional skills.
 3. Open the **application checkout** in VS Code and select
    **AI Efficiency & Performance Auditor** in Copilot Chat. If it does not
    appear, reload the VS Code window.
-4. Open `SCOUT-AUDIT-COMMAND.txt` in the application checkout. Despite its
-   filename, you can copy the workflow prompt into Copilot Chat: omit the opening
-   lines that identify the local repo and tell Scout where to find the agent.
-   Alternatively, copy the matching [catalog template](usage-prompts.md).
-   Replace the placeholders with actual application-relative paths and inputs,
-   review the scope, and submit the prompt yourself.
+4. Open `COPILOT-AUDIT-PROMPT.txt` in the application checkout and paste it into
+   Copilot Chat. The entry-point path is already filled in. Review the scope
+   before submitting: the draft requests code and configuration only, no trace
+   reads or execution, and new reports without overwriting existing files.
 
-Setup does not run the audit or send anything. For an existing installation,
-skip the bootstrap and use the matching template after installing any missing
-skills. For manual setup, follow the steps below.
+Setup does not run the audit or send anything. Choose **More options** during
+setup for specialist reviews or Scout delivery. For an existing installation,
+skip the bootstrap and use the [matching template](usage-prompts.md) after
+installing any missing skills. For manual setup, follow the steps below.
 
 ## Report-only review in Microsoft 365 Copilot Chat
 

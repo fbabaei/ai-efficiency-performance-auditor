@@ -120,20 +120,21 @@ Linux/macOS interactive mode:
 ```
 
 1. Choose a target Git checkout or repository URL.
-2. Pick a category, then choose a workflow by number or ID from that category.
-   For example, choose **Measurement and observability** (`4`), then
-   **Observability readiness** (`9`). Press **Enter** at both menus for a base
-   source-only audit, **B** in a submenu to go back, or **0** to cancel.
-   Setup copies the required skills for the selected workflow. All
-   [16 catalog workflows](docs/prompt-picker.md#picker-names) are available.
-   Set `NO_COLOR=1` to disable terminal colors.
-3. Optionally add focus and enter a Scout delivery email. Blank means no email;
-   a Teams completion notification is opt-in when an email is provided.
-4. Open `<target-repo>/SCOUT-AUDIT-COMMAND.txt`, replace the placeholders with
-   your actual inputs, and review it before pasting into Scout. For observability,
-   keep either report-only or scoped source. The setup does not run the audit
-   or send anything. To run the audit without Scout, follow the
-   [GitHub Copilot Chat quick start](docs/quick-start.md#interactive-setup-for-github-copilot-chat).
+2. Press **Enter** for **Find unnecessary AI work (source only)**. Enter the
+   path of an existing entry-point file relative to the application checkout,
+   such as `src/app.py`. Setup installs the base agent and writes
+   `COPILOT-AUDIT-PROMPT.txt` with the path filled in. Follow the
+   [Copilot Chat quick start](docs/quick-start.md#interactive-setup-for-github-copilot-chat)
+   to review and submit it yourself.
+3. For specialist reviews or Scout delivery, choose **More options** (`2`).
+   The [16 catalog workflows](docs/prompt-picker.md#picker-names) are still
+   available by category, number and ID. Setup installs the required skills and
+   writes `SCOUT-AUDIT-COMMAND.txt`; replace its placeholders before pasting it
+   into Scout. Delivery email is optional; Teams notification is opt-in when
+   you provide an email. Use **B** to go back from a category submenu or **0**
+   to cancel setup. Set `NO_COLOR=1` to disable terminal colors.
+
+Neither path runs the audit or sends anything.
 
 Already installed? Use the [prompt picker](docs/prompt-picker.md) or copy a
 catalog template, then add any missing skill directories.
@@ -142,7 +143,7 @@ Both scripts accept local Git checkout roots, including linked worktrees.
 Pass skills by folder name only (lowercase ASCII letters, digits and hyphens,
 starting with a letter or digit). The installer rejects symlinks in managed paths.
 It checks all requested sources and output paths before copying any install
-files. If the agent, a requested skill, or `SCOUT-AUDIT-COMMAND.txt` already
+files. If the agent, a requested skill, or the selected prompt file already
 exists, it stops without overwriting anything. To reinstall, review and move the
 conflicting items aside yourself before rerunning; there is no force option.
 
