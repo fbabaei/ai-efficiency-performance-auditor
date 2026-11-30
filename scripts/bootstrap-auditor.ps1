@@ -19,6 +19,7 @@ $script:ProvidedAuditRecipient = $PSBoundParameters.ContainsKey("AuditEmailRecip
 $script:ProvidedTeamsPreference = $PSBoundParameters.ContainsKey("IncludeTeamsNotification")
 $script:WorkflowPrompt = ""
 $script:ExtraFocus = ""
+$script:QuickStart = $false
 
 function Assert-GitAvailable {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -124,6 +125,11 @@ function Select-AuditWorkflow([string]$CatalogRoot) {
             $fields = $_.Split("|")
             [pscustomobject]@{ Id = $fields[0]; Title = $fields[1]; Skills = $fields[2] }
         })
+    if ($script:QuickStart) {
+        $base = @($workflows | Where-Object { $_.Id -ceq "audit-start" })
+        if ($base.Count -ne 1 -or $base[0].Skills) { throw "Expected one base workflow without skills." }
+        return $base[0]
+    }
     $headings = @{
         'audit-start'       = 'Get started'
         'audit-context'     = 'Review application performance'
@@ -217,6 +223,23 @@ function Run-InteractivePrompts([string]$CatalogRoot) {
     if ([string]::IsNullOrWhiteSpace($script:TargetRepoPath) -and [string]::IsNullOrWhiteSpace($script:TargetRepoUrl)) {
         throw "A target repository URL or local path is required."
     }
+    while ($true) {
+        Write-Host "`n  1) Find unnecessary AI work (source only)"
+        Write-Host "  2) More options (specialist reviews and Scout delivery)"
+        Write-Host "  0) Cancel"
+        $choice = (Read-Host "Choose an audit [1]").Trim()
+        if ($choice -eq "0") { Write-Host "Setup cancelled."; exit 0 }
+        if ($choice -eq "2") { break }
+        if (-not $choice -or $choice -eq "1") {
+            if (-not [string]::IsNullOrWhiteSpace($script:AuditEmailRecipient)) {
+                Write-Host "Scout delivery requires More options."
+                continue
+            }
+            $script:QuickStart = $true
+            break
+        }
+        Write-Host "Unknown option. Enter a listed number."
+    }
     $workflow = Select-AuditWorkflow -CatalogRoot $CatalogRoot
     $catalog = Get-Content -Raw -LiteralPath (Join-Path $CatalogRoot "docs\usage-prompts.md")
     $sections = @($catalog -csplit '(?m)^## ' | Where-Object {
@@ -233,6 +256,11 @@ function Run-InteractivePrompts([string]$CatalogRoot) {
     if ($workflow.Skills) { $script:Skills += $workflow.Skills.Split(",") }
     Write-Host "Selected: $($workflow.Title). Required skills: $(if ($workflow.Skills) { $workflow.Skills } else { 'none' })."
 
+    if ($script:QuickStart) {
+        if ($script:ProvidedAuditFocus) { $script:ExtraFocus = $script:AuditFocus }
+        return
+    }
+
     $script:ExtraFocus = if ($script:ProvidedAuditFocus) { $script:AuditFocus } else { Read-Host "Additional focus within this workflow (optional)" }
 
     if (-not $script:ProvidedAuditRecipient) {
@@ -244,6 +272,29 @@ function Run-InteractivePrompts([string]$CatalogRoot) {
 
     if (-not $script:ProvidedTeamsPreference -and -not [string]::IsNullOrWhiteSpace($script:AuditEmailRecipient)) {
         $script:IncludeTeamsNotification = (Read-Host "Include a Teams completion notification? (y/N)").Trim() -match '\A(y|yes)\z'
+    }
+}
+
+function Read-AuditEntryPoint([string]$Root) {
+    while ($true) {
+        $inputPath = Read-Host "Entry-point file relative to the application checkout (0 to cancel)"
+        if ($null -eq $inputPath) { throw "Input ended before setup was complete." }
+        $path = $inputPath.Trim().Replace('\', '/')
+        if ($path -eq "0") { Write-Host "Setup cancelled."; exit 0 }
+        if ($path.StartsWith("./")) { $path = $path.Substring(2) }
+        if ($path -and $path -notmatch '[\x00-\x1f\x7f:<>|?*"`]' -and
+            $path -notmatch '(^|/)(\.{1,2}|\.git)?(/|$)|[. ](/|$)') {
+            $candidate = $Root
+            $parts = $path.Split('/')
+            for ($i = 0; $i -lt $parts.Count; $i++) {
+                $candidate = Join-Path $candidate $parts[$i]
+                $item = Get-Item -LiteralPath $candidate -Force -ErrorAction SilentlyContinue
+                if ($null -eq $item -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { break }
+                if ($i -eq $parts.Count - 1 -and $item -is [IO.FileInfo]) { return $path }
+                if (-not $item.PSIsContainer) { break }
+            }
+        }
+        Write-Host "Enter an existing, non-linked file inside the checkout, such as src/app.py."
     }
 }
 
@@ -323,7 +374,7 @@ $targetAgentsDir = Join-Path $TargetRepoPath ".github/agents"
 $targetAgent = Join-Path $targetAgentsDir $agentName
 $sourceSkillsRoot = Join-Path $SourceRepoPath ".github/skills"
 $targetSkillsRoot = Join-Path $TargetRepoPath ".github/skills"
-$commandFile = Join-Path $TargetRepoPath "SCOUT-AUDIT-COMMAND.txt"
+$commandFile = Join-Path $TargetRepoPath $(if ($QuickStart) { "COPILOT-AUDIT-PROMPT.txt" } else { "SCOUT-AUDIT-COMMAND.txt" })
 
 # Preflight every requested input and output before creating install paths.
 Assert-DirectoryPath (Join-Path $SourceRepoPath ".github")
@@ -354,7 +405,20 @@ if ($skillsToCopy.Count -gt 0) {
     }
 }
 
-if ($Interactive) {
+if ($QuickStart) {
+    Write-Host "Source only: read code and configuration, not traces. No commands or workloads. Only new reports may be written."
+    $entryPoint = Read-AuditEntryPoint $TargetRepoPath
+    $scenarioPlaceholder = 'Audit this scenario: <one task the application performs>.'
+    $pathPlaceholder = '<actual entry-point path and function if known>'
+    if (-not $WorkflowPrompt.Contains($scenarioPlaceholder) -or -not $WorkflowPrompt.Contains($pathPlaceholder)) {
+        throw "The base audit prompt is missing its expected inputs."
+    }
+    $auditPrompt = $WorkflowPrompt.Replace($scenarioPlaceholder, 'Audit one AI request flow.').Replace($pathPlaceholder, ('`' + $entryPoint + '`'))
+    if (-not [string]::IsNullOrWhiteSpace($ExtraFocus)) {
+        $auditPrompt += "`n`nAdditional focus within the selected scope: $ExtraFocus"
+    }
+}
+elseif ($Interactive) {
     $scoutCommand = "Use this local application repository (do not clone or update it): $TargetRepoPath`nUse .github/agents/$agentName and any explicitly requested skill files as audit guidance. Do not broaden the selected evidence scope.`n`n$WorkflowPrompt"
     if (-not [string]::IsNullOrWhiteSpace($ExtraFocus)) {
         $scoutCommand += "`n`nAdditional focus within the selected scope: $ExtraFocus"
@@ -369,6 +433,7 @@ if ($Interactive) {
 else {
     $scoutCommand = Compose-ScoutAuditCommand -AuditTarget $resolvedTargetForAudit -Focus $AuditFocus -EmailRecipient $AuditEmailRecipient -IncludeTeams $IncludeTeamsNotification
 }
+if (-not $QuickStart) { $auditPrompt = $scoutCommand }
 Ensure-Directory $targetAgentsDir
 [IO.File]::Copy($sourceAgent, $targetAgent)
 Write-Host "Copied agent definition to $targetAgentsDir"
@@ -384,7 +449,7 @@ if ($skillsToCopy.Count -gt 0) {
 }
 $stream = [IO.File]::Open($commandFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
 try {
-    $bytes = [Text.Encoding]::UTF8.GetBytes($scoutCommand + [Environment]::NewLine)
+    $bytes = [Text.Encoding]::UTF8.GetBytes($auditPrompt + [Environment]::NewLine)
     $stream.Write($bytes, 0, $bytes.Length)
 }
 finally {
@@ -393,6 +458,11 @@ finally {
 Write-Host ""
 Write-Host "Bootstrap complete."
 Write-Host "Target repo: $TargetRepoPath"
+if ($QuickStart) {
+    Write-Host "Copilot Chat draft saved: $commandFile"
+    Write-Host "Open the application in VS Code, select AI Efficiency & Performance Auditor, then paste the draft into Copilot Chat. Review it before sending."
+    exit 0
+}
 Write-Host "Scout command saved: $commandFile"
 Write-Host ""
 if ($Interactive) { Write-Host "Review and replace placeholders before pasting into Scout:" }

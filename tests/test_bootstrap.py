@@ -11,6 +11,7 @@ SCRIPTS = ROOT / "scripts"
 AGENT = Path(".github/agents/ai-efficiency-performance-auditor.agent.md")
 SKILLS = Path(".github/skills")
 SCOUT = Path("SCOUT-AUDIT-COMMAND.txt")
+CHAT = Path("COPILOT-AUDIT-PROMPT.txt")
 SKILL = "example-review"
 
 
@@ -106,7 +107,7 @@ class BootstrapTests:
         git(self.source, "-c", "user.name=Bootstrap Test", "-c", "user.email=test@example.invalid",
             "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture")
 
-        result = self.standalone_bootstrap(f"2\n{self.target}\n4\naudit-observability\n\n\n")
+        result = self.standalone_bootstrap(f"2\n{self.target}\n2\n4\naudit-observability\n\n\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         clone = self.root / "home/workspace/ai-efficiency-performance-auditor"
         self.assertTrue((clone / ".git").is_dir())
@@ -122,6 +123,7 @@ class BootstrapTests:
     def assert_no_install(self):
         self.assertFalse((self.target / ".github").exists())
         self.assertFalse((self.target / SCOUT).exists())
+        self.assertFalse((self.target / CHAT).exists())
 
     def test_rejects_unsafe_skill_names_before_install(self):
         for skill in ("../outside", r"..\outside", "/absolute", "C:drive", ".", "NUL", ""):
@@ -185,28 +187,44 @@ class BootstrapTests:
         self.assertFalse((self.target / SKILLS).exists())
 
     def test_interactive_defaults_to_base_without_skills_or_delivery(self):
-        result = self.bootstrap(answers="\n\n\n\n")
+        write(self.target / "src/ai flow.py", "raise RuntimeError('must not run')")
+        result = self.bootstrap(answers="\nsrc\\ai flow.py\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        category_menu, submenu = result.stdout.split("\n  Get started\n", 1)
-        self.assertNotIn("[audit-", category_menu)
-        self.assertNotIn("\x1b", category_menu + submenu)
-        self.assertIn("  4) Measurement and observability", category_menu)
-        self.assertEqual(
-            [line for line in submenu.splitlines() if "[audit-" in line],
-            [
-                "     1) Base source-only audit [audit-start]",
-                "     2) Summarize an existing report [audit-summary]",
-            ],
-        )
-        prompt = (self.target / SCOUT).read_text(encoding="utf-8")
+        self.assertNotIn("Choose a workflow category", result.stdout)
+        self.assertNotIn("Email recipient", result.stdout)
+        self.assertIn("Copilot Chat draft saved:", result.stdout)
+        prompt = (self.target / CHAT).read_text(encoding="utf-8")
+        self.assertIn("Start at `src/ai flow.py`.", prompt)
         self.assertIn("Use source code and configuration only.", prompt)
-        self.assertNotIn("Scout delivery only:", prompt)
+        self.assertIn("Do not read traces, run commands/workloads", prompt)
+        self.assertIn("ask before summary preview", prompt)
+        self.assertNotIn("<", prompt)
+        self.assertNotIn("Scout", prompt)
+        self.assertNotIn(str(self.target), prompt)
+        self.assertFalse((self.target / SCOUT).exists())
         self.assertFalse((self.target / SKILLS).exists())
+
+    def test_quick_start_rejects_missing_or_outside_entry_point_and_can_cancel(self):
+        outside = self.root / "outside.py"
+        write(outside, "code")
+        write(self.target / "src/app.py", "code")
+        result = self.bootstrap(answers=f"\n{outside}\n../outside.py\nmissing.py\nsrc\n0\n")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("Enter an existing, non-linked file"), 4)
+        self.assertIn("Setup cancelled.", result.stdout)
+        self.assert_no_install()
+
+    def test_quick_start_does_not_overwrite_existing_draft(self):
+        write(self.target / CHAT, "keep")
+        result = self.bootstrap(answers="\n")
+        self.assert_rejected(result, "Install path already exists")
+        self.assertEqual((self.target / CHAT).read_text(encoding="utf-8"), "keep")
+        self.assertFalse((self.target / AGENT).exists())
 
     def test_interactive_observability_copies_skill_and_preserves_catalog_safeguards(self):
         write(self.source / SKILLS / "observability-readiness" / "SKILL.md", "observability")
         result = self.bootstrap(
-            answers="invalid\n1\naudit-observability\nB\n4\naudit-observability\nretry telemetry\nreview@example.invalid\ny\n"
+            answers="2\ninvalid\n1\naudit-observability\nB\n4\naudit-observability\nretry telemetry\nreview@example.invalid\ny\n"
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Unknown category", result.stdout)
@@ -239,7 +257,7 @@ class BootstrapTests:
     def test_interactive_comparison_installs_references_and_defaults_to_email_only(self):
         write(self.source / SKILLS / "audit-comparison" / "SKILL.md", "comparison")
         write(self.source / SKILLS / "audit-comparison" / "references" / "contract.md", "contract")
-        result = self.bootstrap(answers="5\n10\n\nreview@example.invalid\n\n")
+        result = self.bootstrap(answers="2\n5\n10\n\nreview@example.invalid\n\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         prompt = (self.target / SCOUT).read_text(encoding="utf-8")
         self.assertIn("compare these supplied reports only", prompt)
@@ -248,7 +266,7 @@ class BootstrapTests:
         self.assertTrue((self.target / SKILLS / "audit-comparison/references/contract.md").is_file())
 
     def test_interactive_cancel_does_not_install(self):
-        for answers in ("0\n", "4\n0\n"):
+        for answers in ("0\n", "2\n0\n", "2\n4\n0\n"):
             result = self.bootstrap(answers=answers)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("Setup cancelled.", result.stdout)
@@ -257,7 +275,7 @@ class BootstrapTests:
     def test_interactive_serving_review_is_opt_in_and_installs_only_its_skill(self):
         name = "inference-serving-efficiency-review"
         write(self.source / SKILLS / name / "SKILL.md", "serving")
-        result = self.bootstrap(answers="7\naudit-serving\n\n\n")
+        result = self.bootstrap(answers="2\n7\naudit-serving\n\n\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual([path.name for path in (self.target / SKILLS).iterdir()], [name])
         prompt = (self.target / SCOUT).read_text(encoding="utf-8")
@@ -272,7 +290,7 @@ class BootstrapTests:
         }
         for skill in required:
             write(self.source / SKILLS / skill / "SKILL.md", skill)
-        result = self.bootstrap("context-retrieval-review", answers="6\naudit-deep\n\n\n")
+        result = self.bootstrap("context-retrieval-review", answers="2\n6\naudit-deep\n\n\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         prompt = (self.target / SCOUT).read_text(encoding="utf-8")
         self.assertEqual({p.name for p in (self.target / SKILLS).iterdir()}, required)
