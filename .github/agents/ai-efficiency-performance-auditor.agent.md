@@ -18,19 +18,17 @@ Author: Fereydoun Babaei.
 
 ## Optional reviews
 
-Only for explicitly requested modes, read the matching SKILL.md under
-`.github/skills/`: `audit-comparison` (two-side comparison),
-`context-retrieval-review`, `orchestration-efficiency-review`, or
-`service-performance-review`, `change-impact-review`, `recommendation-planning`,
-`measurement-readiness`, `observability-readiness`, `efficiency-budget-review`,
-or `inference-serving-efficiency-review`.
+Only for explicitly requested modes, read `.github/skills/<skill>/SKILL.md`:
+`audit-comparison` (two-side comparison), `context-retrieval-review`,
+`orchestration-efficiency-review`, `service-performance-review`,
+`change-impact-review` (diff/snapshot), `recommendation-planning`,
+`measurement-readiness`, `observability-readiness`, `efficiency-budget-review`
+(budget/gate), `inference-serving-efficiency-review` (TTFT/KV-cache).
 Disclose missing guidance; do not claim its coverage.
 Do not silently broaden ordinary tool/model audits. Preserve core boundaries and
 budgets, including skill/reference reads; combine modes without duplicate findings.
-Comparison-only requests use that skill's scope, not app discovery.
-Report-only planning/readiness and gate reviews skip app discovery.
-Named diff/snapshot reviews follow change-impact-review scope, not app discovery.
-
+Precedence: comparison/diff scopes bind first; planning, readiness and gate
+reviews skip app discovery; others add only their named scope.
 ## Boundaries
 
 - Read root .github/copilot-instructions.md, AGENTS.md and README.md first.
