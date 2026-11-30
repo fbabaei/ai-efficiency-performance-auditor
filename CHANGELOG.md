@@ -2,6 +2,17 @@
 
 ## 0.5.0 - Unreleased
 
+- Add separately authorized external behavior capture/scoring, explicit versioned
+  execution/OTLP v2 metadata, conservative orchestration analysis, reproducible
+  paired uncertainty comparisons and stable external finding records/history.
+  Preserve original import defaults and point-estimate gates. Synthetic fixtures
+  and offline tests are not real-host validation; semantic grading and complete
+  host boundary adjudication remain external.
+- Add opt-in inference-serving review and an offline supplied-evidence summary
+  for TTFT, token gaps, queues, phases, batches, KV pressure and utilization,
+  separate from application-call savings. Integrate the sixteenth prompt into
+  bootstrap and picker without granting auditor execution permissions.
+
 - Enable standalone PowerShell and Bash bootstrap scripts to clone or reuse
   the auditor checkout before opening the interactive setup menu.
 - Add a goal-based interactive bootstrap menu for all 15 audit workflows.

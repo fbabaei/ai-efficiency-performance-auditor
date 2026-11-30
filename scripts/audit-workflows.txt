@@ -13,3 +13,4 @@ audit-budgets|Efficiency-budget interpretation|efficiency-budget-review
 audit-focused|Focused first audit|orchestration-efficiency-review,context-retrieval-review
 audit-deep|Deep analysis|orchestration-efficiency-review,context-retrieval-review,service-performance-review
 audit-traces|Trace-only audit|
+audit-serving|Inference-serving efficiency|inference-serving-efficiency-review

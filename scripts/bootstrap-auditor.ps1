@@ -131,6 +131,7 @@ function Select-AuditWorkflow([string]$CatalogRoot) {
         'audit-measurement' = 'Measurement and observability'
         'audit-compare'     = 'Compare and verify results'
         'audit-focused'     = 'Combined and trace-only audits'
+        'audit-serving'     = 'Inference serving'
     }
     $useColor = -not [Console]::IsOutputRedirected -and $Host.UI.SupportsVirtualTerminal -and
         $env:TERM -ne 'dumb' -and -not $env:NO_COLOR

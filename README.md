@@ -56,6 +56,7 @@ correctness or security.
 - [Optional editable prompt picker for VS Code](docs/prompt-picker.md)
 - [CLI, organization sharing, and remote execution](docs/remote-invocation.md)
 - [Synthetic evaluation suite](evaluations/README.md)
+- [External behavior capture, orchestration, paired statistics and finding records](docs/advanced-offline-tooling.md)
 - [Prioritized v0.5.0 acceptance backlog](docs/v0.5.0-backlog.md)
 - [Changes and candidate version](CHANGELOG.md)
 
@@ -123,7 +124,7 @@ Linux/macOS interactive mode:
    **Observability readiness** (`9`). Press **Enter** at both menus for a base
    source-only audit, **B** in a submenu to go back, or **0** to cancel.
    Setup copies the required skills for the selected workflow. All
-   [15 catalog workflows](docs/prompt-picker.md#picker-names) are available.
+   [16 catalog workflows](docs/prompt-picker.md#picker-names) are available.
    Set `NO_COLOR=1` to disable terminal colors.
 3. Optionally add focus and enter a Scout delivery email. Blank means no email;
    a Teams completion notification is opt-in when an email is provided.
@@ -174,7 +175,7 @@ execution permissions or adding another agent.
 ### Optional editable prompt insertion
 
 The separate [Auditor Prompt Picker](docs/prompt-picker.md) extension offers
-all 15 catalog templates. Run **Auditor: Insert Prompt** from the Command Palette,
+all 16 catalog templates. Run **Auditor: Insert Prompt** from the Command Palette,
 type `/audit-start` or another picker name, and confirm insertion into Copilot
 Chat. The text stays editable and unsent until you send it yourself.
 

@@ -8,6 +8,12 @@ savings or recommended production thresholds.
 
 Run commands from this repository root; no package installation is needed.
 
+For execution metadata v2, orchestration, paired uncertainty, stable finding
+records, opt-in serving summaries and the separately authorized external host
+runner, see [advanced tooling](advanced-offline-tooling.md). Only that external
+capture command executes a chosen host adapter; ordinary offline analysis and
+the auditor remain non-executing.
+
 ## Import already-sanitized OTLP JSON
 
 ```powershell

@@ -1,0 +1,26 @@
+{
+  "auditorMetadata": {"schema": "auditor-otlp/2", "coverage": [
+    {"run_id": "r1", "layer": "model", "coverage": "partial", "dependencies_complete": false}
+  ]},
+  "resourceSpans": [{"scopeSpans": [{"spans": [{
+    "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "spanId": "0000000000000001",
+    "startTimeUnixNano": "1000000000",
+    "endTimeUnixNano": "1001000000",
+    "status": {"code": 1},
+    "attributes": [
+      {"key": "gen_ai.operation.name", "value": {"stringValue": "chat"}},
+      {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "12"}},
+      {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "8"}},
+      {"key": "auditor.record_schema", "value": {"stringValue": "auditor-attempt/1"}},
+      {"key": "auditor.run_id", "value": {"stringValue": "r1"}},
+      {"key": "auditor.layer", "value": {"stringValue": "model"}},
+      {"key": "auditor.attempt_id", "value": {"stringValue": "a1"}},
+      {"key": "auditor.logical_call_id", "value": {"stringValue": "c1"}},
+      {"key": "auditor.clock_domain", "value": {"stringValue": "server1"}},
+      {"key": "auditor.model_version", "value": {"stringValue": "synthetic-v1"}},
+      {"key": "auditor.cache_read_tokens", "value": {"intValue": "4"}},
+      {"key": "auditor.reasoning_tokens", "value": {"intValue": "2"}}
+    ]
+  }]}]}]
+}

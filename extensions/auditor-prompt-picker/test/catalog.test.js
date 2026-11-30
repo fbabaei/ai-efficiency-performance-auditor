@@ -9,11 +9,11 @@ const markdown = fs.readFileSync(
   "utf8",
 ).replace(/\r\n/g, "\n");
 
-test("all 15 catalog templates are packaged verbatim and have unique commands", () => {
+test("all 16 catalog templates are packaged verbatim and have unique commands", () => {
   const catalog = parseCatalog(markdown);
   const templates = [...markdown.matchAll(/^```text\n([\s\S]*?)^```[ \t]*$/gm)]
     .map((match) => match[1].trimEnd());
-  assert.equal(catalog.length, 15);
+  assert.equal(catalog.length, 16);
   assert.equal(new Set(catalog.map((entry) => entry.command)).size, catalog.length);
   assert.deepEqual(catalog.map((entry) => entry.prompt), templates);
   assert.deepEqual(require("../resources/catalog.json"), catalog);
