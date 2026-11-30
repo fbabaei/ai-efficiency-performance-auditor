@@ -2,8 +2,8 @@
 
 The agent's read-only application access and report-only writes are
 instructions: its `edit` tool is not path-scoped by the agent manifest. For
-stronger guarantees, enforce a write scope in the host. These are examples;
-verify syntax against your host version, which may differ.
+stronger guarantees, use a host that can enforce the policy below. The repo
+does not supply a verified VS Code or Copilot CLI configuration for this policy.
 
 ## What to enforce
 
@@ -13,23 +13,27 @@ verify syntax against your host version, which may differ.
   `.agents/`, `.claude/`, source, configuration and trace directories.
 - Deny shell/command tools; the agent never needs them.
 
-## VS Code / Copilot CLI
+## Verify host enforcement separately
 
-Use your host's tool-permission or path-allow-list setting (for example,
-workspace-level permissions or an organization policy) to restrict the `edit`
-tool to the report directory. Prefer a dedicated, version-controlled
-`reports/` directory so new reports are reviewable in a diff.
+Check the effective permissions for your host version. In a disposable
+workspace, verify that the host allows a new report but blocks overwriting an
+existing report and writing outside the approved directory. A path allowlist
+alone does not enforce create-only access. If the host cannot enforce the full
+policy, use a read/search-only configuration and save reports manually when
+you need an enforced read-only run.
 
-## Verifying
+## Spot-check final workspace changes
 
-After a run, check that only new files exist under `reports/` and that
-`git status --short` shows no modified existing files:
+Start with a clean checkout and compare Git status before and after the run:
 
 ```text
-git status --short
-git diff --name-only
+git status --short --untracked-files=all
 ```
 
-A clean `git diff --name-only` with only new untracked report files indicates
-the instructions were followed. This is an after-the-fact check, not a
-sandbox; unsupported hosts remain instruction-only.
+New untracked reports and no other entries are consistent with the policy, but
+Git status misses ignored files and writes outside the checkout. For stronger
+evidence, the [authorized behavior capture runner](advanced-offline-tooling.md#externally-authorized-behavior-capture-and-scoring)
+compares before/after inventories with file hashes, including ignored and hidden
+files but excluding `.git` internals. Neither check detects transient writes or
+writes outside the inventoried workspace, or proves that the host enforced the
+policy.

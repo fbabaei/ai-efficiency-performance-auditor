@@ -9,14 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingTests(unittest.TestCase):
-    def test_agent_routes_every_optional_skill_with_precedence(self) -> None:
+    def test_optional_review_section_lists_every_skill(self) -> None:
         agent = (ROOT / ".github" / "agents" / "ai-efficiency-performance-auditor.agent.md").read_text(
             encoding="utf-8"
         )
-        for skill in (ROOT / ".github" / "skills").iterdir():
-            if (skill / "SKILL.md").exists():
-                self.assertIn(f"`{skill.name}`", agent, skill.name)
-        self.assertIn("Precedence:", agent)
+        routing = agent.split("## Optional reviews\n", 1)[1].split("\n## Boundaries\n", 1)[0]
+        skills = (ROOT / ".github" / "skills").glob("*/SKILL.md")
+        self.assertEqual(
+            set(re.findall(r"`([a-z]+(?:-[a-z]+)+)`", routing)),
+            {skill.parent.name for skill in skills},
+        )
 
     def test_agent_directory_contains_only_the_definition(self) -> None:
         directory = ROOT / ".github" / "agents"

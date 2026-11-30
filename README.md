@@ -57,7 +57,7 @@ correctness or security.
 - [CLI, organization sharing, and remote execution](docs/remote-invocation.md)
 - [Synthetic evaluation suite](evaluations/README.md)
 - [External behavior capture, orchestration, paired statistics and finding records](docs/advanced-offline-tooling.md)
-- [Enforcing report-only writes at the host](docs/host-write-scopes.md)
+- [Host write-scope requirements and verification](docs/host-write-scopes.md)
 - [Prioritized v0.5.0 acceptance backlog](docs/v0.5.0-backlog.md)
 - [Changes and candidate version](CHANGELOG.md)
 

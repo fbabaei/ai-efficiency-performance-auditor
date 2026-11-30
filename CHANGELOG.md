@@ -2,16 +2,56 @@
 
 ## 0.5.0 - Unreleased
 
-- Add separately authorized external behavior capture/scoring, explicit versioned
-  execution/OTLP v2 metadata, conservative orchestration analysis, reproducible
-  paired uncertainty comparisons and stable external finding records/history.
-  Preserve original import defaults and point-estimate gates. Synthetic fixtures
-  and offline tests are not real-host validation; semantic grading and complete
-  host boundary adjudication remain external.
-- Add opt-in inference-serving review and an offline supplied-evidence summary
-  for TTFT, token gaps, queues, phases, batches, KV pressure and utilization,
-  separate from application-call savings. Integrate the sixteenth prompt into
-  bootstrap and picker without granting auditor execution permissions.
+### 2026-11-30
+
+**Merged in [PR #3](https://github.com/fbabaei/ai-efficiency-performance-auditor/pull/3): auditor capability expansion**
+
+- Add separately authorized, repeatable host-adapter captures with correlated
+  tool events, exact sanitized report text and before/after workspace inventories.
+  Bind scoring to the exact report and an independent oracle for findings,
+  accounting, citations and boundaries. Partial, unknown or failed captures
+  retain available evidence and exit 3.
+- Add `auditor-execution/1` and opt-in OTLP v2 with explicit run, layer, attempt,
+  timing and coverage metadata. Keep OTLP v1 as the default. Analyze retry
+  amplification, observed concurrency, work on explicit causal paths and
+  attempt time after deadline or cancellation when evidence supports it. Use
+  iterative causal analysis to handle deep dependency chains.
+- Add reproducible paired statistical comparisons with approved quality margins
+  and pass/fail/inconclusive outcomes, separate from the existing deterministic
+  gate. Add stable external finding IDs and history; an omitted finding is not
+  a verified resolution.
+- Add opt-in inference-serving review and an offline summary of supplied TTFT,
+  inter-token gaps, queueing, prefill/decode, batching, KV-cache pressure and
+  accelerator utilization. Add the sixteenth workflow to bootstrap and the
+  prompt picker without renumbering existing workflows or granting the auditor
+  execution permissions.
+- Add CLI documentation, synthetic examples and tests. The adapter was
+  exercised synthetically, not certified on VS Code, Copilot CLI or a cloud
+  host. Semantic grading and full boundary adjudication still require
+  independent review.
+
+**Merged in [PR #4](https://github.com/fbabaei/ai-efficiency-performance-auditor/pull/4): optional-review routing and write-scope guidance**
+
+- Compact the skill list and add a routing precedence rule and a packaging
+  check for skill declarations. Add and link the initial
+  [host write-scope guide](docs/host-write-scopes.md). The guide describes a
+  policy; it does not install or enforce one.
+
+**Follow-up: routing and write verification**
+
+- Restore discovery exclusions for comparison-only, named diff/snapshot, gate,
+  and report-only planning/readiness. When an app audit is requested alongside
+  one of those reviews, discover only within the app audit's scope.
+- Check skill declarations specifically in the routing section. Add four
+  [file-access acceptance cases](evaluations/advisory-skills.md#routing-and-file-access-regression-cases)
+  covering app-plus-readiness, report-only planning/readiness, comparison-only,
+  and named-diff requests. The cases have not been run on a live host.
+- Clarify that Git status is a partial after-run check, and that hashed
+  inventories cover more final in-workspace changes but cannot prove host
+  enforcement. Recommend read-only mode with manual saves when create-only
+  restrictions can't be enforced.
+
+### Earlier 0.5.0 changes
 
 - Enable standalone PowerShell and Bash bootstrap scripts to clone or reuse
   the auditor checkout before opening the interactive setup menu.

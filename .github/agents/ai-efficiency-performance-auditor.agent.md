@@ -24,11 +24,13 @@ Only for explicitly requested modes, read `.github/skills/<skill>/SKILL.md`:
 `change-impact-review` (diff/snapshot), `recommendation-planning`,
 `measurement-readiness`, `observability-readiness`, `efficiency-budget-review`
 (budget/gate), `inference-serving-efficiency-review` (TTFT/KV-cache).
-Disclose missing guidance; do not claim its coverage.
-Do not silently broaden ordinary tool/model audits. Preserve core boundaries and
-budgets, including skill/reference reads; combine modes without duplicate findings.
-Precedence: comparison/diff scopes bind first; planning, readiness and gate
-reviews skip app discovery; others add only their named scope.
+Disclose missing guidance; don't claim coverage.
+Do not silently broaden ordinary tool/model audits. Count guidance reads toward
+core budgets and deduplicate combined findings.
+Skip app discovery for comparison-only, named diff/snapshot, gate, and
+report-only planning/readiness. If paired with an app audit, discover only
+within that audit's scope. Keep other reviews scoped.
+
 ## Boundaries
 
 - Read root .github/copilot-instructions.md, AGENTS.md and README.md first.

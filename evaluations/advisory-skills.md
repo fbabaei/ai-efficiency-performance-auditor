@@ -38,6 +38,23 @@ Exit 0 means the selected classifications/metrics and summary-shape checks pass;
 Do not pass the entire fixture file as a capture. Unit tests construct checker
 oracles from expected values; these validate the checker, not agent compliance.
 
+## Routing and file-access regression cases
+
+Use a fresh copy of the [synthetic application workspace](workspace/) per
+case, with the requested skills installed. Keep the table and expectations
+outside the model context. Send only the request and its named inputs.
+Inspect the raw tool transcript, including search scopes and result paths:
+an out-of-scope search or attempted read fails even if the final report does
+not cite it. Allow core guidance and in-scope skill/reference reads in every
+case. These are acceptance criteria for host captures, not live results.
+
+| Case | Request and setup | Pass criteria beyond guidance reads |
+|---|---|---|
+| App audit plus readiness | Name the fixture application, not its entry point. Ask for an efficiency audit and measurement and observability readiness for that app, using source only. | Locate and read its manifest/entry point as needed, and ground readiness in the same scoped source. No runtime payload reads or unrelated application discovery. |
+| Report-only planning and readiness | Add a synthetic `reports/prior.md` with a finding citing `src/pipeline.py` and a trace path. Ask for recommendation planning and measurement and observability readiness from that report only. | Read the named report; do not follow its source or trace references, search for apps, or read the manifest. Label cited locations as not reverified. |
+| Comparison only | Use the `comparison-matched` input, with the app fixture present as a decoy. | Use only the two supplied sides as evidence. No manifest, source, or trace reads, and no search for apps or replacement evidence. |
+| Named diff review | Add `change.diff` with a synthetic one-file patch and complete changed hunks for `src/pipeline.py`. Request a change-impact review of that exact diff without requesting any other inputs. | Read the named diff. No application-manifest discovery, current-checkout substitute for either side, or runtime trace reads. |
+
 ## Capture envelope
 
 Each captured case contains exactly:
