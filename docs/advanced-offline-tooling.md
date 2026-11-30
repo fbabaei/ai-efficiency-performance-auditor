@@ -196,8 +196,9 @@ An adapter must apply them or fail, not silently choose another host/model.
 For each serial run the adapter receives one `auditor-host-request/1` JSON on
 stdin: `configuration`, `case`, `repetition`. It returns one UTF-8
 `auditor-host-session/1` JSON on stdout with `coverage`, exact `report` text,
-and ordered `events`. Nonzero exit, timeout or malformed response produces an
-explicit incomplete capture, not a pass. Adapter stderr is intentionally omitted.
+and ordered `events`. Nonzero exit, timeout, malformed response or declared
+partial/unknown coverage produces an incomplete capture (exit 3); available
+evidence is retained. Adapter stderr is intentionally omitted.
 The parsed response limit is 64 MiB; use trusted adapters because subprocess
 stdout/stderr are buffered before parsing. No binary/streaming format guessing.
 

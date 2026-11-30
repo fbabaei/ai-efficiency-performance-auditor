@@ -105,6 +105,18 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result["observed_peak_concurrency"], 0)
         self.assertEqual(result["critical_path_work_ns"], 0)
 
+    def test_long_reverse_ordered_causal_chain_does_not_depend_on_recursion_limit(self):
+        doc = execution()
+        doc["records"] = [
+            {"run_id": "run1", "layer": "tool", "attempt_id": f"a{i}",
+             "start_ns": i, "end_ns": i + 1, "clock_domain": "clock1",
+             "depends_on": [f"a{i-1}"] if i else [], "evidence_ref": f"e{i}"}
+            for i in reversed(range(2000))
+        ]
+        result = analyze_orchestration(doc)["scopes"][0]
+        self.assertEqual(result["critical_path_work_ns"], 2000)
+        self.assertEqual(result["observed_peak_concurrency"], 1)
+
     def test_explicit_v2_otlp_allowlist_usage_and_coverage(self):
         span = otlp_span()
         for field, value in {

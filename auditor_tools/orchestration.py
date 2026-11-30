@@ -1,6 +1,7 @@
 """Deterministic, layer-scoped analysis of supplied explicit attempt evidence."""
 
 from collections import Counter
+from graphlib import CycleError, TopologicalSorter
 
 from auditor_tools.execution import normalize_execution
 
@@ -44,23 +45,21 @@ def analyze_orchestration(payload: object) -> dict:
         if any(dep not in by_id for row in records for dep in row["depends_on"] or []):
             graph_known = False
             reasons.append("Dependency references leave this run/layer; no cross-layer guess.")
-        visiting, distances = set(), {}
-
-        def distance(attempt_id):
-            if attempt_id in visiting:
-                raise ValueError("cyclic causal dependencies")
-            if attempt_id in distances:
-                return distances[attempt_id]
-            visiting.add(attempt_id)
-            row = by_id[attempt_id]
-            prior = [distance(dep) for dep in row["depends_on"] or [] if dep in by_id]
-            visiting.remove(attempt_id)
-            weight = row["end_ns"] - row["start_ns"] if row in timed else 0
-            distances[attempt_id] = weight + max(prior, default=0)
-            return distances[attempt_id]
-
-        for attempt_id in by_id:
-            distance(attempt_id)
+        dependencies = {
+            key: tuple(dep for dep in row["depends_on"] or [] if dep in by_id)
+            for key, row in by_id.items()
+        }
+        distances = {}
+        try:
+            for attempt_id in TopologicalSorter(dependencies).static_order():
+                row = by_id[attempt_id]
+                start, end = row["start_ns"], row["end_ns"]
+                weight = end - start if start is not None and end is not None else 0
+                distances[attempt_id] = weight + max(
+                    (distances[dep] for dep in dependencies[attempt_id]), default=0,
+                )
+        except CycleError as error:
+            raise ValueError("cyclic causal dependencies") from error
         if timing_complete and any(
             by_id[dep]["end_ns"] > row["start_ns"]
             for row in records for dep in row["depends_on"] or [] if dep in by_id

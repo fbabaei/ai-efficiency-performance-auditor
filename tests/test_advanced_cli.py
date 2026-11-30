@@ -99,6 +99,23 @@ class AdvancedCliTests(unittest.TestCase):
             self.assertEqual(scores["runs"][1]["repetition"], 1)
             self.assertEqual(list(workspace.iterdir()), [])
 
+    def test_partial_host_capture_is_written_but_exits_inconclusive(self):
+        for coverage in ("partial", "unknown"):
+            with self.subTest(coverage=coverage), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                workspace = root / "workspace"
+                workspace.mkdir()
+                captured = root / "capture.json"
+                report = {"schema": "auditor-host-session/1", "coverage": coverage,
+                          "events": [], "report": "Incomplete synthetic report"}
+                command = json.dumps([sys.executable, "-c", f"import json; print(json.dumps({report!r}))"])
+                result = self.cli("capture-behavior", EXAMPLES / "behavior-plan.json",
+                                  "--workspace", workspace, "--host-command", command,
+                                  "--authorize-execution", "--confirm-sanitized", "--output", captured)
+                self.assertEqual(result.returncode, 3, result.stderr)
+                runs = json.loads(captured.read_text(encoding="utf-8"))["runs"]
+                self.assertEqual([run["session"] for run in runs], [report, report])
+
     def test_new_cli_rejects_duplicate_keys_nonfinite_and_unsupported_schema(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "invalid.json"

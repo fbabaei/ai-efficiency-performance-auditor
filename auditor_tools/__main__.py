@@ -100,7 +100,10 @@ def main() -> int:
                 }[args.command]
                 result = operation(load_json(args.input))
             exit_code = {"pass": 0, "fail": 1, "inconclusive": 3}.get(result.get("status"), 0)
-            if args.command == "capture-behavior" and any(run["capture_error"] for run in result["runs"]):
+            if args.command == "capture-behavior" and any(
+                run["session"] is None or run["session"]["coverage"] != "complete"
+                for run in result["runs"]
+            ):
                 exit_code = 3
         content = json.dumps(result, indent=2, allow_nan=False) + "\n"
         if args.output is not None:
