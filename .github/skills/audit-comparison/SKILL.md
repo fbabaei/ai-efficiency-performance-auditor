@@ -77,6 +77,13 @@ cost/call deltas mean reduction, not automatically improvement. Keep direction
 of each quality metric explicit; retain uncertainty and paired/unpaired design.
 Never subtract unlike percentile methods or claim significance from point values.
 
+Supplied `auditor-paired-comparison/1` results are external statistical evidence,
+not the existing point-estimate budget gate. Preserve approved margins, signed
+degradation direction, pair matching, independence/coverage assertions, methods,
+intervals, seed/input digest and inconclusive checks. Missing quality evidence
+cannot become a pass because efficiency improved. Do not execute the comparator
+or create JSON; apply the usual exact-path sanitization gate to runtime evidence.
+
 Track findings as new, persistent, resolved-with-evidence, or not-verifiable,
 matching mechanism, scenario and source/operation identity, not prose alone.
 Resolution requires direct candidate evidence of removed mechanism and preserved

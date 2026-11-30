@@ -247,6 +247,7 @@ if [[ "$interactive" -eq 1 ]]; then
       audit-measurement) heading="Measurement and observability" ;;
       audit-compare)     heading="Compare and verify results" ;;
       audit-focused)     heading="Combined and trace-only audits" ;;
+      audit-serving)     heading="Inference serving" ;;
     esac
     if [[ -n "$heading" ]]; then
       categories+=("$heading")

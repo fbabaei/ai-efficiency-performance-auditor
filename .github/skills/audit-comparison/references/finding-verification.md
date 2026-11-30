@@ -13,6 +13,13 @@ Preserve supplied IDs. IDs or similar prose alone do not prove the same
 mechanism; match affected operations, scope, versions and consumers.
 New IDs are audit-local, not a persistent issue database.
 
+Separately supplied `auditor-findings/1` external records may carry stable
+scenario/rule/target identities and distinct evidence_level/confidence fields.
+Preserve these IDs and evidence references without granting JSON writes.
+`auditor-finding-history/1` omission means not_observed/inconclusive, never fixed.
+An external resolved assertion is not independent verified-fixed evidence:
+apply all rules below, including matched quality/safety and candidate coverage.
+
 Verification needs both-side evidence and declared inspection coverage for
 every affected site. Missing candidate findings, fewer inspected files, a
 recommendation card or code deletion alone never proves resolution.

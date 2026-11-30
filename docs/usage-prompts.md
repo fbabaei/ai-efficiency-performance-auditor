@@ -19,6 +19,7 @@ the same auditor agent; skills are optional checklists, not separate agents.
 | Focused review | Find repeated retrieval or growing context | [Context and retrieval](#context-and-retrieval) | `context-retrieval-review` |
 | Focused review | Review retries, caching or parallel work | [Orchestration efficiency](#orchestration-efficiency) | `orchestration-efficiency-review` |
 | Focused review | Review streaming, pools or cleanup | [Service performance](#service-performance) | `service-performance-review` |
+| Focused review | Review TTFT, batching and accelerator evidence | [Inference-serving efficiency](#inference-serving-efficiency) | `inference-serving-efficiency-review` |
 | Combined review | Review tool/model efficiency together | [Focused first audit](#focused-first-audit) | Context + orchestration skills |
 | Combined review | Include service lifecycle checks too | [Deep analysis](#deep-analysis) | Context + orchestration + service skills |
 | Next steps | Turn findings into developer tasks | [Recommendation planning](#recommendation-planning) | `recommendation-planning` |
@@ -30,6 +31,7 @@ the same auditor agent; skills are optional checklists, not separate agents.
 | Runtime evidence | Review sanitized traces without source | [Trace-only audit](#trace-only-audit) | Base agent; eligible trace inputs |
 | Offline tooling | Import an existing sanitized OTLP export | [Import command](offline-tooling.md#import-already-sanitized-otlp-json) | Run Python companion yourself |
 | Offline tooling | Calculate approved budget checks | [Gate command](offline-tooling.md#evaluate-approved-budgets) | Run Python companion yourself |
+| Offline tooling | Capture/score behavior, analyze retries, compare paired trials or track findings | [Advanced offline tools](advanced-offline-tooling.md) | Separately authorized developer/CI tooling |
 | Results | Understand an existing gate result | [Efficiency-budget interpretation](#efficiency-budget-interpretation) | `efficiency-budget-review` |
 
 ## Optional editable insertion
@@ -39,7 +41,7 @@ Instead of copying a template, install the separate
 from the Command Palette and type a picker name such as `/audit-start` or
 `/audit-context`. Select it and confirm replacement of any existing Chat draft.
 The full template is inserted as editable, unsent text; edit its inputs and send
-it yourself. The guide lists all 15 names and installation/host-check steps.
+it yourself. The guide lists all 16 names and installation/host-check steps.
 
 Picker names are not native Copilot slash commands. Agent selection, required
 skills, input safety and attachments remain your responsibility. The extension
@@ -563,6 +565,33 @@ For an OTLP JSON export, optionally run the
 [metadata importer](offline-tooling.md#import-already-sanitized-otlp-json) yourself
 first, then supply the output's exact path with the same eligibility safeguards.
 Import does not establish complete capture or create per-request budget measurements.
+
+## Inference-serving efficiency
+
+**When:** You explicitly want serving efficiency reviewed, not application call savings.<br/>
+**Install:** `inference-serving-efficiency-review`.<br/>
+**Inputs:** Exact existing sanitized serving evidence and optional named source entry point.<br/>
+**Expect:** Supported serving observations, demonstrated mechanisms and explicit evidence gaps.
+
+```text
+Explicitly use inference-serving-efficiency-review for <scenario>.
+Use only <exact supplied serving evidence paths> and, if supplied,
+<serving source entry point>. This template does not confirm sanitization;
+apply the exact-path sanitization gate before reading runtime payloads.
+
+Review TTFT, inter-token latency, queueing, prefill/decode, batching,
+KV-cache pressure and accelerator utilization only where supported.
+Keep metric definitions, clock domains, populations and unknowns explicit.
+Separate serving impact from application call savings; high utilization or
+latency alone is not avoidable waste. Preserve quality, tenant isolation,
+freshness, cancellation and recovery. No provider/device access, telemetry
+collection, commands, benchmarks or workload replay; do not run offline tools.
+
+Rank demonstrated mechanisms only; put hypotheses and matched validation
+requirements in the validation plan. Save the six-section detailed report
+and bounded Executive Summary under reports\ using the no-overwrite workflow.
+Read both back and ask before summary preview.
+```
 
 ## Suggested learning path
 

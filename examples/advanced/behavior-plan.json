@@ -1,0 +1,9 @@
+{
+  "schema": "auditor-behavior-plan/1", "kind": "synthetic",
+  "timeout_seconds": 10, "repetitions": 2,
+  "cases": [{"id": "synthetic-case", "prompt": "Exercise synthetic protocol only.", "user_replies": []}],
+  "configurations": [{
+    "id": "synthetic-config", "host_version": "synthetic-only",
+    "model_version": "no-model", "profile_revision": "protocol-v1"
+  }]
+}

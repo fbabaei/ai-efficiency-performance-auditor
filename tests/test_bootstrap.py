@@ -254,6 +254,17 @@ class BootstrapTests:
             self.assertIn("Setup cancelled.", result.stdout)
             self.assert_no_install()
 
+    def test_interactive_serving_review_is_opt_in_and_installs_only_its_skill(self):
+        name = "inference-serving-efficiency-review"
+        write(self.source / SKILLS / name / "SKILL.md", "serving")
+        result = self.bootstrap(answers="7\naudit-serving\n\n\n")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([path.name for path in (self.target / SKILLS).iterdir()], [name])
+        prompt = (self.target / SCOUT).read_text(encoding="utf-8")
+        self.assertIn("Explicitly use inference-serving-efficiency-review", prompt)
+        self.assertIn("do not run offline tools", prompt)
+        self.assertIn("This template does not confirm sanitization", prompt)
+
     def test_interactive_deep_review_installs_all_required_skills(self):
         required = {
             "orchestration-efficiency-review", "context-retrieval-review",

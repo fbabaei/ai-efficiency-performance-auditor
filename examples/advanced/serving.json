@@ -1,0 +1,14 @@
+{
+  "schema": "auditor-serving/1", "scenario": "synthetic-chat",
+  "model_version": "synthetic-model", "hardware_id": "synthetic-device",
+  "conditions_id": "synthetic-warm", "coverage": "partial",
+  "observations": [
+    {"id": "r1", "kind": "request", "metrics": {"ttft_ms": 10, "queue_ms": 2, "prefill_ms": 5, "decode_ms": 20, "request_latency_ms": 30}, "evidence_refs": ["e1"]},
+    {"id": "r2", "kind": "request", "metrics": {"ttft_ms": 11}, "evidence_refs": ["e2"]},
+    {"id": "r3", "kind": "request", "metrics": {"ttft_ms": 12}, "evidence_refs": ["e3"]},
+    {"id": "r4", "kind": "request", "metrics": {"ttft_ms": 13}, "evidence_refs": ["e4"]},
+    {"id": "r5", "kind": "request", "metrics": {"ttft_ms": 14}, "evidence_refs": ["e5"]},
+    {"id": "t1", "kind": "token_interval", "metrics": {"inter_token_ms": 4}, "evidence_refs": ["e6"]},
+    {"id": "g1", "kind": "resource_sample", "metrics": {"batch_size": 4, "kv_cache_pressure": 0.8, "accelerator_utilization": 0.6}, "evidence_refs": ["e7"]}
+  ]
+}

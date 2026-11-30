@@ -27,6 +27,12 @@ Internal contract: `advisory-evidence/1`; report: `advisory-markdown/1`.
 Reuse core scoped run/logical-operation/attempt/downstream IDs and safety
 inventory; unknown correlation stays unknown, not guessed grouping.
 
+Supplied `auditor-execution/1` or `auditor-orchestration/1` artifacts remain
+eligible only under core sanitization gates. The offline analyzer's critical
+path is causal-path attempt work, not end-to-end elapsed latency; preserve that
+unit, layer, lower bounds, nesting/skew caveats and missing dependency evidence.
+Do not run the analyzer or turn observed post-marker work into proven waste.
+
 ## 1. Bind layers, ownership and dependency
 
 Follow the named entry point through router/orchestrator, tool, SDK/transport,

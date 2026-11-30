@@ -4,6 +4,14 @@ This suite separates **offline checks** from **model behavior evaluation**.
 Passing offline tests does not establish that an agent or client behaves
 correctly. Everything in the [fixture workspace](workspace/README.md) is synthetic.
 
+The [external capture/scoring runner](../docs/advanced-offline-tooling.md#externally-authorized-behavior-capture-and-scoring)
+now supports explicit repeated configuration plans, correlated tool/reply events,
+exact reports and workspace inventories. Its automated tests use synthetic
+sessions, not live model runs. Supply an independently authorized host adapter
+and exact-report oracle for real evaluation; no native host integration or new
+real-host validation is claimed. [Inference-serving cases](inference-serving.md)
+remain separate from application-call accounting.
+
 The opt-in [service-performance behavior cases](service-performance.md) add
 separate manual acceptance criteria for service defects, false positives,
 entry-point-first discovery, and the opt-in boundary. They are not included in

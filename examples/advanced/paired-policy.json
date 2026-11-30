@@ -1,0 +1,9 @@
+{
+  "schema": "auditor-paired-policy/1", "approved": true,
+  "quality_contract_id": "q1", "confidence": 0.95, "resamples": 1000,
+  "seed": 17, "min_pairs": 5,
+  "limits": [
+    {"metric": "quality", "role": "quality", "direction": "higher", "max_degradation": 0.05},
+    {"metric": "latency_ms", "role": "efficiency", "direction": "lower", "max_degradation": 0}
+  ]
+}

@@ -65,6 +65,7 @@ No global keybinding is installed automatically.
 | `/audit-context` | [Context and retrieval](usage-prompts.md#context-and-retrieval) | `context-retrieval-review` |
 | `/audit-orchestration` | [Orchestration efficiency](usage-prompts.md#orchestration-efficiency) | `orchestration-efficiency-review` |
 | `/audit-service` | [Service performance](usage-prompts.md#service-performance) | `service-performance-review` |
+| `/audit-serving` | [Inference-serving efficiency](usage-prompts.md#inference-serving-efficiency) | `inference-serving-efficiency-review` |
 | `/audit-plan` | [Recommendation planning](usage-prompts.md#recommendation-planning) | `recommendation-planning` |
 | `/audit-change` | [Change-impact review](usage-prompts.md#change-impact-review) | `change-impact-review` |
 | `/audit-measurement` | [Measurement readiness](usage-prompts.md#measurement-readiness) | `measurement-readiness` |

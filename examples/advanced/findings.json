@@ -1,0 +1,11 @@
+{
+  "schema": "auditor-findings-input/1",
+  "run_id": "synthetic-r1", "revision": "v1", "evidence_refs": ["e1", "e2"],
+  "findings": [{
+    "scenario": "synthetic-chat", "rule_id": "duplicate-read", "target_id": "retriever",
+    "evidence_level": "measured", "confidence": "high",
+    "safeguards": ["authorization", "freshness", "quality"],
+    "evidence_refs": ["e1"],
+    "verification": {"status": "unverified", "evidence_refs": []}
+  }]
+}
