@@ -25,6 +25,12 @@ repeats work; it can't tell you how often that happens in production or how much
 the fix will save. The auditor recommends changes and validation steps. It
 doesn't run workloads or modify application code.
 
+## How it fits together
+
+[![Auditor architecture: a Copilot Chat request, scoped evidence, and optional skills feed the auditor, which returns a Chat verdict or audit reports. Separate developer and CI tools contribute only results the user supplies.](images/auditor-architecture-overview.png)](architecture.md)
+
+Open the [architecture overview](architecture.md) to explore each component.
+
 ## Get started
 
 Follow the [quick-start guide](quick-start.md) to install the auditor in your

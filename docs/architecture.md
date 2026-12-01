@@ -7,12 +7,35 @@ Select a component to jump to its details when your Mermaid viewer supports
 node links. If it doesn't, use the links below the diagram.
 
 ```mermaid
+---
+config:
+  htmlLabels: false
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "16px"
+    lineColor: "#64748b"
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    nodeSpacing: 28
+    rankSpacing: 38
+    curve: monotoneX
+---
 flowchart LR
-    Entry["Audit entry points"] --> Core["Core auditor"]
-    Evidence["Evidence and scope"] --> Core
+    Entry(["Start in Copilot Chat"]) --> Core["AI Efficiency &<br/>Performance Auditor"]
+    Evidence["Scoped evidence"] --> Core
     Skills["Optional review skills"] --> Core
-    Core --> Reports["Reports and triage"]
-    Offline["Separate tooling"] -->|User supplies eligible outputs| Evidence
+    Core --> Reports(["Chat verdict<br/>or audit reports"])
+    Offline["Separate developer<br/>and CI tools"] -.->|User supplies results| Evidence
+
+    classDef input fill:#eaf2ff,stroke:#5480ba,color:#102a43,stroke-width:1.5px
+    classDef core fill:#17365d,stroke:#17365d,color:#ffffff,stroke-width:2px,font-weight:bold
+    classDef output fill:#e7f6ef,stroke:#387b63,color:#144435,stroke-width:1.5px
+    classDef external fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray:4 3
+    class Entry,Evidence,Skills input
+    class Core core
+    class Reports output
+    class Offline external
 
     click Entry href "#audit-entry-points" "Audit entry point details" _self
     click Core href "#core-auditor" "Core auditor details" _self
@@ -27,6 +50,8 @@ flowchart LR
 [Reports and triage](#reports-and-triage) · [Separate tooling](#separate-tooling)
 
 For the full set of connections, see the [detailed Mermaid source](architecture.mmd).
+
+<!-- After editing the overview, render this Mermaid block with `mmdc -b white -s 2` and refresh `images/auditor-architecture-overview.png`. -->
 
 ## Audit entry points
 
