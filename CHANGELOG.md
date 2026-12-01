@@ -2,6 +2,10 @@
 
 ## 0.5.0 - Unreleased
 
+- Add **Auditor: Start Audit** to the VS Code prompt picker. Select an entry
+  point for a source-only audit, or select files for comparison, diff review,
+  or report summarization. Review the scope before inserting an editable,
+  unsent draft. Retain **Auditor: Insert Prompt** for all catalog templates.
 - Default interactive setup to a source-only audit for Copilot Chat. Validate
   an application-relative entry point and fill it into the shared prompt
   template, then save an unsent `COPILOT-AUDIT-PROMPT.txt` draft without Scout

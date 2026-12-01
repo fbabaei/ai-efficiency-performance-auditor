@@ -42,6 +42,26 @@ does not install the auditor in every workspace.
 
 ## Use
 
+### Start a guided audit
+
+1. Open a single local application folder in VS Code and select the installed
+   **AI Efficiency & Performance Auditor** in Copilot Chat.
+2. Run **Auditor: Start Audit** from the Command Palette (`Ctrl+Shift+P`).
+   Choose **Find unnecessary AI work**, then select the file where one AI
+   request starts. There are no trace inputs.
+3. Review the selected evidence and scope. Confirm **Insert draft** to replace
+   any existing Chat draft. The prompt already contains the selected path.
+   Review your agent selection and attachments, then send it yourself.
+
+**More options** guides you through comparing two Markdown audit reports,
+reviewing a saved `.diff` or `.patch`, or summarizing one Markdown report.
+Comparison also asks what task both reports cover. Install any skills listed
+in the confirmation first. The extension neither attaches nor reads selected
+files; it checks that they are files inside the application folder. Use the
+agent's verified report links in Chat to open results.
+
+### Insert any catalog template
+
 1. Open the application repository and select **AI Efficiency & Performance
    Auditor** in Copilot Chat.
 2. Finish or copy any existing Chat draft.

@@ -8,12 +8,16 @@ A separate, optional VS Code extension that inserts one of the auditor's
 1. Install the AI Efficiency & Performance Auditor agent and any required skills
    in the application repository you want to review.
 2. Select that agent in Copilot Chat. Finish or copy any existing Chat draft.
-3. Open the Command Palette (`Ctrl+Shift+P`) and run **Auditor: Insert Prompt**.
-4. Type `/audit-start`, `/audit-context`, or search by your goal.
-   The picker lists required skills; it does not install them.
-5. Select a prompt and confirm replacement of the existing Chat draft.
-6. Replace all example paths and placeholders, review attachments and agent
-   selection, then press **Enter** yourself when ready.
+3. Open the Command Palette (`Ctrl+Shift+P`) and run **Auditor: Start Audit**.
+   In a single local application folder, choose the source-only review and
+   pick the file where one AI request starts. **More options** guides you
+   through comparing two reports, reviewing a saved diff, or summarizing a report.
+4. Confirm the scope and draft replacement. The selected paths are filled in.
+   Review attachments and agent selection, then press **Enter** yourself.
+
+Use **Auditor: Insert Prompt** for all 16 raw templates. Search by goal or
+type a name like `/audit-context`, then fill in its placeholders before sending.
+Both commands list any required skills; neither installs them.
 
 The slash-style names belong to this picker, **not Copilot's native slash menu**.
 The extension cannot intercept text typed directly into Copilot Chat.
@@ -39,7 +43,8 @@ Use **Extensions: Install from VSIX...** to install the resulting package.
 
 ## Boundaries and compatibility
 
-- Reads only its bundled templates. Does not read application source, collect
+- Reads bundled templates and checks file metadata for guided selections. Does
+  not read selected file contents or application source, collect
   telemetry, invoke a model, run audit tools or change the agent's permissions.
 - Does not write the clipboard, automatically submit a query or attach files.
 - Warns before replacing a draft; it cannot inspect or back up Copilot drafts.
