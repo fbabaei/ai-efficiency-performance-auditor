@@ -3,10 +3,11 @@ const path = require("node:path");
 const { confirmAndInsertDraft, reportDraftError } = require("./insert-prompt");
 
 const source = { label: "Find unnecessary AI work", description: "Source only", command: "audit-start" };
-const more = { label: "More options", description: "Reports and diffs", command: "more" };
+const more = { label: "More options", description: "Quick triage, reports and diffs", command: "more" };
 const compare = { label: "Compare two audits", command: "audit-compare" };
 const change = { label: "Review a change", command: "audit-change" };
 const summary = { label: "Summarize a report", command: "audit-summary" };
+const triage = { label: "Quick source triage", description: "Short verdict in Chat only", command: "triage" };
 const markdown = { Markdown: ["md", "markdown"] };
 const patches = { "Diff or patch": ["diff", "patch"] };
 
@@ -61,14 +62,25 @@ async function startAudit(vscode, loadCatalog) {
     const root = await fs.realpath(folder.fsPath);
     let goal = await vscode.window.showQuickPick([source, more], { title: "Auditor: Start Audit" });
     if (goal?.command === more.command) {
-      goal = await vscode.window.showQuickPick([compare, change, summary], { title: "Auditor: More options" });
+      goal = await vscode.window.showQuickPick([triage, compare, change, summary], { title: "Auditor: More options" });
     }
     if (!goal) return;
-    const entry = (await loadCatalog()).find(({ command }) => command === goal.command);
-    if (!entry) throw new Error(`Prompt template not found: ${goal.command}`);
-
     const pick = (title, filters) => selectFile(vscode, folder, root, title, filters);
     const ref = (file) => "`" + file + "`";
+    if (goal.command === triage.command) {
+      const file = await pick("Choose the file where one AI request starts");
+      if (!file) return;
+      await confirmAndInsertDraft(vscode,
+        `Use source triage for one AI request flow starting at ${ref(file)}. Return the verdict in Chat only.`,
+        `Start at ${ref(file)}. Read only the required guidance, entry point and direct dependencies. ` +
+        "No traces, commands, workloads, files written or preview. " +
+        "Select AI Efficiency & Performance Auditor and review attachments before sending.",
+      );
+      return;
+    }
+
+    const entry = (await loadCatalog()).find(({ command }) => command === goal.command);
+    if (!entry) throw new Error(`Prompt template not found: ${goal.command}`);
     let replacements;
     let scope;
     if (goal.command === source.command) {

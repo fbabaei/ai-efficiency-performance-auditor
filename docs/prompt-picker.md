@@ -53,7 +53,8 @@ does not install the auditor in every workspace.
    any existing Chat draft. The prompt already contains the selected path.
    Review your agent selection and attachments, then send it yourself.
 
-**More options** guides you through comparing two Markdown audit reports,
+**More options → Quick source triage** returns a short, cited verdict in Chat
+without creating reports. **More options** also guides you through comparing two Markdown audit reports,
 reviewing a saved `.diff` or `.patch`, or summarizing one Markdown report.
 Comparison also asks what task both reports cover. Install any skills listed
 in the confirmation first. The extension neither attaches nor reads selected
