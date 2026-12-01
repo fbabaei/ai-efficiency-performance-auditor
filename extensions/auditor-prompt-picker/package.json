@@ -18,6 +18,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "auditor.startAudit",
+        "title": "Start Audit",
+        "category": "Auditor"
+      },
+      {
         "command": "auditor.insertPrompt",
         "title": "Insert Prompt",
         "category": "Auditor"

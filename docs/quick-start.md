@@ -37,6 +37,10 @@ setup for specialist reviews or Scout delivery. For an existing installation,
 skip the bootstrap and use the [matching template](usage-prompts.md) after
 installing any missing skills. For manual setup, follow the steps below.
 
+If the optional prompt picker is already installed, you can start without
+the terminal: run [**Auditor: Start Audit**](prompt-picker.md#start-a-guided-audit)
+after installing the base agent in your application folder.
+
 ## Report-only review in Microsoft 365 Copilot Chat
 
 Use this option to summarize an existing audit report or identify gaps in its
