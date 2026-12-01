@@ -45,6 +45,7 @@ correctness or security.
 
 ## Files
 
+- [Shareable introduction: features and benefits](docs/introduction.md)
 - [Beginner quick start and simple feature explanation](docs/quick-start.md)
 - [Agent definition](.github/agents/ai-efficiency-performance-auditor.agent.md)
 - [Detailed documentation](docs/agent-guide.md)
