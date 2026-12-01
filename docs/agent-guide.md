@@ -316,8 +316,10 @@ is disclosed rather than claimed as covered.
 
 ### Modular design and extension roadmap
 
-See the [Mermaid architecture diagrams](../.github/modernize/assessment/engines/facts/architecture-diagram.md)
-for the high-level module boundaries and detailed component relationships.
+See the [architecture overview](architecture.md) to navigate by component
+or the [detailed Mermaid source](architecture.mmd) for the full workflow. The
+[assessment diagrams](../.github/modernize/assessment/engines/facts/architecture-diagram.md)
+provide earlier module and roadmap context.
 
 Keep the core agent responsible for scope, evidence/privacy invariants, budgets,
 optional-mode routing and one consistent report pair. Specialized checklists and

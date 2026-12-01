@@ -48,6 +48,7 @@ correctness or security.
 - [Shareable introduction: features and benefits](docs/introduction.md)
 - [Beginner quick start and simple feature explanation](docs/quick-start.md)
 - [Agent definition](.github/agents/ai-efficiency-performance-auditor.agent.md)
+- [Architecture overview and component details](docs/architecture.md)
 - [Detailed documentation](docs/agent-guide.md)
 - [Scout-assisted audit and delivery workflow](docs/SCOUT-AUDIT-DELIVERY-WORKFLOW.md) (supports local paths and GitHub repo URLs)
 - [Scout daily accepted-meeting coverage workflow](docs/SCOUT-DAILY-MEETING-COVERAGE-WORKFLOW.md)
