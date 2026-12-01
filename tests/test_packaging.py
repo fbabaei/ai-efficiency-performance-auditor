@@ -342,11 +342,11 @@ class PackagingTests(unittest.TestCase):
         )
         agent = " ".join(agent.split())
         for requirement in (
-            "a supplied source entry point before enumerating source files",
-            "using exact paths or file-scoped searches",
-            "fits the remaining file budget",
-            "exceeds a budget still exhausts it",
-            "do not ignore surplus paths or restart the budget",
+            "the supplied entry point before source enumeration",
+            "by exact path or file-scoped search",
+            "the remaining file budget",
+            "Oversized results exhaust the budget",
+            "never discard surplus paths or reset the budget",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, agent)

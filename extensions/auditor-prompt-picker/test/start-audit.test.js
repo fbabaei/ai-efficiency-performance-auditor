@@ -70,16 +70,25 @@ test("the first option fills the source-only draft and confirms scope before uns
   assert.doesNotMatch(query, /<|Scout|file content/);
 });
 
+test("quick triage inserts a short Chat-only request, with no report writes", async (t) => {
+  const events = await fixture(t, { goal: 1, files: ["main flow.py"] });
+  assert.match(events.find(([event]) => event === "confirm")[1], /No traces, commands, workloads, files written or preview/);
+  assert.deepEqual(events.at(-1), ["execute", "workbench.action.chat.open", {
+    query: "Use source triage for one AI request flow starting at `main flow.py`. Return the verdict in Chat only.",
+    isPartialQuery: true,
+  }]);
+});
+
 test("specialist drafts bind the selected evidence and keep their original safeguards", async (t) => {
   const cases = [
-    [{ goal: 1, files: ["before.md", "after.md"], scenario: "Answer a question" },
+    [{ goal: 2, files: ["before.md", "after.md"], scenario: "Answer a question" },
       /Baseline: `before\.md`\nCandidate: `after\.md`\nScenario: Answer a question/, /audit-comparison/],
-    [{ goal: 2, files: ["change.patch"] }, /`change\.patch`/, /change-impact-review/],
-    [{ goal: 3, files: ["before.md"] }, /`before\.md`/, /one new Executive Summary/],
+    [{ goal: 3, files: ["change.patch"] }, /`change\.patch`/, /change-impact-review/],
+    [{ goal: 4, files: ["before.md"] }, /`before\.md`/, /one new Executive Summary/],
   ];
   for (const [options, expected, scope] of cases) {
     const events = await fixture(t, options);
-    assert.deepEqual(events[1][2], ["Compare two audits", "Review a change", "Summarize a report"]);
+    assert.deepEqual(events[1][2], ["Quick source triage", "Compare two audits", "Review a change", "Summarize a report"]);
     assert.match(events.find(([event]) => event === "confirm")[1], scope);
     const { query, isPartialQuery } = events.at(-1)[2];
     assert.equal(isPartialQuery, true);
@@ -92,12 +101,12 @@ test("specialist drafts bind the selected evidence and keep their original safeg
 test("invalid selections and cancellation leave the Chat draft untouched", async (t) => {
   const cases = [
     [{ files: ["../outside.md"] }, /inside the application folder/],
-    [{ goal: 3, files: ["linked/report.md"], linked: true }, /inside the application folder/],
-    [{ goal: 2, files: ["before.md"] }, /\.diff or \.patch/],
-    [{ goal: 1, files: ["before.md", "before.md"] }, /two different/],
+    [{ goal: 4, files: ["linked/report.md"], linked: true }, /inside the application folder/],
+    [{ goal: 3, files: ["before.md"] }, /\.diff or \.patch/],
+    [{ goal: 2, files: ["before.md", "before.md"] }, /two different/],
     [{ multipleRoots: true }, /one local application folder/],
     [{ files: [] }, null],
-    [{ goal: 1, files: ["before.md", "after.md"] }, null],
+    [{ goal: 2, files: ["before.md", "after.md"] }, null],
     [{ files: ["main flow.py"], confirm: false }, null],
   ];
   for (const [options, expected] of cases) {

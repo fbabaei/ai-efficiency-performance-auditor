@@ -11,7 +11,8 @@ A separate, optional VS Code extension that inserts one of the auditor's
 3. Open the Command Palette (`Ctrl+Shift+P`) and run **Auditor: Start Audit**.
    In a single local application folder, choose the source-only review and
    pick the file where one AI request starts. **More options** guides you
-   through comparing two reports, reviewing a saved diff, or summarizing a report.
+   through quick Chat-only triage, comparing two reports, reviewing a saved diff,
+   or summarizing a report.
 4. Confirm the scope and draft replacement. The selected paths are filled in.
    Review attachments and agent selection, then press **Enter** yourself.
 

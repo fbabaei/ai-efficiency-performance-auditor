@@ -260,6 +260,36 @@ Keep `kind: synthetic` for all fabricated fixtures and unit-test sessions; never
 relabel them real. Scores retain run/revision/repetition metadata and never mix
 synthetic and real results into a single claimed robustness score.
 
+### Benchmarking the auditor's own efficiency
+
+Run this evaluation separately from the audited application. With a trusted
+host adapter, use `capture-behavior` for repeated runs of the same sanitized
+fixtures. Compare full source-only and source-triage requests starting at the
+same named file. Keep the host, model/settings, revision, fixture state and
+attachment state matched; use a fresh session per run and record cache
+conditions. Include a confirmed finding, a no-finding case and a missing
+entry point. In triage, check for no trace/skill/discovery calls, writes or
+preview, and for citations, explicit coverage limits and one next step.
+For full audits, still check both report saves and read-backs where supported.
+
+Use independent report and transcript review via `score-behavior` for applicable
+finding, citation and boundary checks. Set the required findings before
+running: compare recall on the shared in-scope findings, and separately report
+the coverage omitted by triage. Do not treat the modes as equivalent if the
+user needs the full audit or saved reports. Compare host-recorded input/output
+tokens, cache usage, retries, tool calls and elapsed time. Report billed costs
+or credits separately using authorized usage exports linked to each run;
+the behavior capture does not itself establish billing or token usage.
+Count all attempted runs when estimating cost per usable result, including
+failures and retries. Missing usage stays unknown; prompt length and tool
+counts are not token or cost estimates.
+
+Set acceptable quality, coverage and scope criteria before comparing costs.
+Then, if useful, repeat the same mode with only the explicitly selected model
+changed. Do not claim savings where usage is missing or quality drops below
+the agreed bar. No live benchmark or lower-cost model recommendation is
+established by these instructions.
+
 ## Opt-in inference-serving evidence
 
 ```powershell

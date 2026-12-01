@@ -41,6 +41,14 @@ If the optional prompt picker is already installed, you can start without
 the terminal: run [**Auditor: Start Audit**](prompt-picker.md#start-a-guided-audit)
 after installing the base agent in your application folder.
 
+For a quick, Chat-only assessment, choose **More options → Quick source
+triage**, or ask the agent directly: “Use source triage starting at `src/app.py`.”
+Replace the example with your entry point. Triage checks only that flow and
+its necessary direct dependencies. It returns up to three cited findings,
+coverage limits, and one next step. It does not read traces, estimate runtime
+savings, or create report files. Request a full audit if you need more coverage
+or both reports.
+
 ## Report-only review in Microsoft 365 Copilot Chat
 
 Use this option to summarize an existing audit report or identify gaps in its

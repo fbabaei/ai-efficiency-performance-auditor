@@ -2,6 +2,10 @@
 
 ## 0.5.0 - Unreleased
 
+- Add opt-in source triage in Chat and in the VS Code guided picker. Limit
+  evidence to one entry point and necessary direct dependencies, with no traces,
+  optional skills, report files or preview. Reuse relevant unchanged evidence
+  on explicit expansion; full audits still create both reports.
 - Add **Auditor: Start Audit** to the VS Code prompt picker. Select an entry
   point for a source-only audit, or select files for comparison, diff review,
   or report summarization. Review the scope before inserting an editable,
