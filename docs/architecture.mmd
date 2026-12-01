@@ -1,0 +1,42 @@
+flowchart LR
+    User["Developer or reviewer"]
+    Picker["Optional VS Code prompt picker<br/>Select scope and insert an unsent draft"]
+    Chat["Copilot host<br/>User selects the auditor and submits the request"]
+    Evidence["Workspace evidence<br/>Named source, configuration, reports and eligible sanitized traces"]
+
+    subgraph Agent["AI Efficiency & Performance Auditor"]
+        Scope["Set scope, evidence eligibility and read budgets"]
+        Skills["Explicitly requested review skills<br/>Instructions, not executable plugins"]
+        Review["Map calls and token use<br/>Separate static findings from observed metrics"]
+        Triage["Quick source triage<br/>One entry point and necessary direct dependencies"]
+        Report["Detailed audit and Executive Summary<br/>Create new Markdown only and verify by read-back"]
+        Verdict["Chat-only verdict<br/>Up to three cited findings, coverage limits and one next step"]
+        Preview["Preview verified summary<br/>Only with explicit consent"]
+    end
+
+    subgraph External["Separate developer or CI tooling"]
+        Offline["Offline CLI<br/>Import traces, analyze performance, compare results and check budgets"]
+        Evaluation["Behavior capture and scoring<br/>Trusted host adapter requires separate authorization"]
+        Artifacts["Sanitized outputs<br/>Metrics, gate results, finding records and evaluations"]
+    end
+
+    User -->|"Use guided picker"| Picker
+    Picker -->|"Draft only"| Chat
+    User -->|"Or write a request"| Chat
+    Chat --> Scope
+    Evidence -->|"Read-only; runtime payloads require sanitization preflight"| Scope
+    Scope -->|"Standard audit"| Review
+    Scope -->|"When requested"| Skills
+    Skills -->|"Share the same scope and budgets"| Review
+    Scope -->|"Opt-in; no traces or skills"| Triage
+    Triage --> Verdict
+    Scope -->|"Not auditable or scope selection required"| Stop["Explain the stop in Chat<br/>No report files"]
+    Review -->|"Cited findings and validation recommendations"| Report
+    Report -->|"User consents"| Preview
+    Report -->|"Save unavailable or unverified"| Fallback["Return the report in Chat"]
+
+    User -->|"Run separately with supplied inputs"| Offline
+    User -->|"Authorize trusted adapter separately"| Evaluation
+    Offline --> Artifacts
+    Evaluation --> Artifacts
+    Artifacts -->|"User supplies exact eligible paths"| Evidence
