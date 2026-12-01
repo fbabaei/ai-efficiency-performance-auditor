@@ -11,11 +11,13 @@ node links. If it doesn't, use the links below the diagram.
 config:
   htmlLabels: false
   theme: base
+  themeCSS: "svg { background-color: #08251a; } .edgeLabel text { fill: #f0fff4 !important; }"
   themeVariables:
+    background: "#08251a"
     fontFamily: "Arial, sans-serif"
     fontSize: "16px"
-    lineColor: "#64748b"
-    edgeLabelBackground: "#ffffff"
+    lineColor: "#bce8cb"
+    edgeLabelBackground: "#08251a"
   flowchart:
     nodeSpacing: 28
     rankSpacing: 38
@@ -28,11 +30,15 @@ flowchart LR
     Core --> Reports(["Chat verdict<br/>or audit reports"])
     Offline["Separate developer<br/>and CI tools"] -.->|User supplies results| Evidence
 
-    classDef input fill:#eaf2ff,stroke:#5480ba,color:#102a43,stroke-width:1.5px
-    classDef core fill:#17365d,stroke:#17365d,color:#ffffff,stroke-width:2px,font-weight:bold
-    classDef output fill:#e7f6ef,stroke:#387b63,color:#144435,stroke-width:1.5px
-    classDef external fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray:4 3
-    class Entry,Evidence,Skills input
+    classDef entry fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:1.5px
+    classDef evidence fill:#ccfbf1,stroke:#0f766e,color:#134e4a,stroke-width:1.5px
+    classDef skills fill:#f3e8ff,stroke:#9333ea,color:#581c87,stroke-width:1.5px
+    classDef core fill:#4338ca,stroke:#a5b4fc,color:#ffffff,stroke-width:2px,font-weight:bold
+    classDef output fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    classDef external fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px,stroke-dasharray:4 3
+    class Entry entry
+    class Evidence evidence
+    class Skills skills
     class Core core
     class Reports output
     class Offline external
@@ -51,7 +57,7 @@ flowchart LR
 
 For the full set of connections, see the [detailed Mermaid source](architecture.mmd).
 
-<!-- After editing the overview, render this Mermaid block with `mmdc -b white -s 2` and refresh `images/auditor-architecture-overview.png`. -->
+<!-- After editing the overview, render this Mermaid block with `mmdc -b "#08251a" -s 2` and refresh `images/auditor-architecture-overview.png`. -->
 
 ## Audit entry points
 
