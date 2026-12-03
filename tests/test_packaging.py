@@ -18,12 +18,26 @@ class PackagingTests(unittest.TestCase):
                 self.assertIn(f"`{skill.name}`", agent, skill.name)
         self.assertIn("Precedence:", agent)
 
-    def test_agent_directory_contains_only_the_definition(self) -> None:
+    def test_agent_directory_contains_only_agent_definitions(self) -> None:
         directory = ROOT / ".github" / "agents"
         self.assertEqual(
             sorted(path.name for path in directory.iterdir()),
-            ["ai-efficiency-performance-auditor.agent.md"],
+            ["ai-efficiency-live-companion.agent.md", "ai-efficiency-performance-auditor.agent.md"],
         )
+
+    def test_live_companion_is_manual_and_read_only(self) -> None:
+        agent = (ROOT / ".github" / "agents" / "ai-efficiency-live-companion.agent.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertTrue(agent.startswith("---\n"))
+        header = agent[4:].split("\n---\n", 1)[0].splitlines()
+        self.assertIn("tools: [read, search]", header)
+        self.assertIn("agents: []", header)
+        self.assertIn("user-invocable: true", header)
+        self.assertIn("disable-model-invocation: true", header)
+
+    def test_full_auditor_definition(self) -> None:
+        directory = ROOT / ".github" / "agents"
         agent = (directory / "ai-efficiency-performance-auditor.agent.md").read_text(encoding="utf-8")
         self.assertTrue(agent.startswith("---\n"))
         header, body = agent[4:].split("\n---\n", 1)

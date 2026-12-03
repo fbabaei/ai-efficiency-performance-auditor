@@ -8,6 +8,10 @@ what to improve and why. It recommends changes; it does not implement them.
 Copilot enabled and custom-agent support. You do not need traces, Python, Scout,
 Microsoft 365 Copilot, or optional skills.
 
+Already have a local run to review? Try the
+[Live Companion](#live-companion-feedback-after-a-local-run) for quick feedback
+instead of a full audit.
+
 ## Interactive setup for GitHub Copilot Chat
 
 The setup script runs in a local terminal, not on GitHub.com, in GitHub
@@ -58,6 +62,34 @@ If you want broader coverage or reports to share, run a
 [full source-only audit](#full-source-only-audit).
 
 ## Optional paths
+
+### Live Companion: feedback after a local run
+
+The companion is a separate, opt-in VS Code agent. It reviews one completed
+run when you ask; it doesn't monitor your editor or create reports.
+
+1. Copy the [Live Companion agent definition](../.github/agents/ai-efficiency-live-companion.agent.md)
+   into `.github/agents/` in your **application checkout**. The full auditor's
+   bootstrap doesn't install it.
+2. Open the application checkout in VS Code and select **AI Efficiency Live
+   Companion** in the Copilot Chat agent picker. If it isn't listed, verify
+   the file location and run **Developer: Reload Window**.
+3. From the **auditor checkout** root, run the sample below with Python 3.10+.
+   For a real run, replace the sample path and run ID with those from your
+   sanitized `auditor-execution/1` export.
+
+```powershell
+python -m auditor_tools live-feedback .\examples\advanced\live-execution.json --run-id run-1 --confirm-sanitized
+```
+
+In Copilot Chat, send “Review `run-1` using the sanitized feedback below and
+suggest one next step per observation,” with the JSON output pasted below it.
+Expect up to three observations, such as repeated retries or an attempt that
+started after its deadline. Sanitize your export before running or sharing it:
+`--confirm-sanitized` does not remove sensitive data.
+
+See the [Live Companion guide](live-companion.md) for what the feedback means
+and how to use it after your own run.
 
 ### Manual installation
 
