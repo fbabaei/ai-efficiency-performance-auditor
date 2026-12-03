@@ -1,0 +1,12 @@
+{
+  "schema": "auditor-execution/1",
+  "source_id": "synthetic-only",
+  "coverage": [
+    {"run_id": "run-1", "layer": "tool", "coverage": "partial", "dependencies_complete": false}
+  ],
+  "records": [
+    {"run_id": "run-1", "layer": "tool", "attempt_id": "a1", "logical_call_id": "c1", "clock_domain": "clock-1", "start_ns": 10, "end_ns": 20, "status": "error", "evidence_ref": "e1"},
+    {"run_id": "run-1", "layer": "tool", "attempt_id": "a2", "logical_call_id": "c1", "clock_domain": "clock-1", "start_ns": 25, "end_ns": 35, "status": "error", "retry_reason": "transient", "evidence_ref": "e2"},
+    {"run_id": "run-1", "layer": "tool", "attempt_id": "a3", "logical_call_id": "c1", "clock_domain": "clock-1", "start_ns": 40, "end_ns": 50, "deadline_ns": 38, "status": "ok", "retry_reason": "transient", "evidence_ref": "e3"}
+  ]
+}

@@ -13,6 +13,7 @@ from auditor_tools.paired import compare_paired
 from auditor_tools.findings import finding_records, match_findings
 from auditor_tools.serving import review_serving
 from auditor_tools.behavior import capture_behavior, score_behavior
+from auditor_tools.live import live_feedback
 
 
 def main() -> int:
@@ -35,6 +36,11 @@ def main() -> int:
         command.add_argument("input", type=Path)
         command.add_argument("--confirm-sanitized", action="store_true", required=True)
         command.add_argument("--output", type=Path)
+    live = commands.add_parser("live-feedback", help="advisory feedback on one completed local run")
+    live.add_argument("input", type=Path, help="sanitized auditor-execution/1 export")
+    live.add_argument("--run-id", required=True)
+    live.add_argument("--confirm-sanitized", action="store_true", required=True)
+    live.add_argument("--output", type=Path)
     comparison = commands.add_parser("compare-paired", help="statistical paired comparison, separate from gate")
     comparison.add_argument("baseline", type=Path)
     comparison.add_argument("candidate", type=Path)
@@ -80,6 +86,8 @@ def main() -> int:
                 result = match_findings(load_json(args.baseline), load_json(args.candidate))
             elif args.command == "score-behavior":
                 result = score_behavior(load_json(args.input), load_json(args.oracle))
+            elif args.command == "live-feedback":
+                result = live_feedback(load_json(args.input), run_id=args.run_id)
             elif args.command == "capture-behavior":
                 if args.output.exists() or args.output.is_symlink():
                     raise ValueError("capture output already exists; no host was executed")
