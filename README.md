@@ -23,7 +23,7 @@ The agent recommends changes and validation experiments, saves a detailed Markdo
 audit and Executive Summary, and asks before opening the summary preview. It does not edit application code,
 run commands, call external services, or replay workloads.
 
-> Recommendation: Users without Microsoft 365 Copilot access can still use the auditor for full source-based audits. Microsoft 365-style delivery (email/Teams automation) is optional.
+> Microsoft 365 Copilot is not required for source-based audits.
 
 Audits are user-selected (`disable-model-invocation: true`). One shared profile
 retains VS Code and CLI use plus experimental cloud compatibility; `target` is
@@ -66,6 +66,9 @@ metadata issue; a design that serves cached answers but leaves the recheck
 unspecified is a potential risk, not proof of a leak. The Auditor reviews
 evidence and recommends mitigations; it does not scan or test systems.
 
+See the [new-user security walkthrough](docs/quick-start.md#review-security-controls)
+for setup, a ready-to-use prompt, and how to interpret the four evidence statuses.
+
 ## Files
 
 - [Shareable introduction: features and benefits](docs/introduction.md)
@@ -74,9 +77,6 @@ evidence and recommends mitigations; it does not scan or test systems.
 - [Live companion for feedback after a local run](docs/live-companion.md)
 - [Architecture overview and component details](docs/architecture.md)
 - [Detailed documentation](docs/agent-guide.md)
-- [Scout-assisted audit and delivery workflow](docs/SCOUT-AUDIT-DELIVERY-WORKFLOW.md) (supports local paths and GitHub repo URLs)
-- [Scout daily accepted-meeting coverage workflow](docs/SCOUT-DAILY-MEETING-COVERAGE-WORKFLOW.md)
-- [New user onboarding message template](docs/NEW-USER-ONBOARDING-MESSAGE-TEMPLATE.md)
 - [Bootstrap setup scripts](scripts/) (copy agent/skills into another repo)
 - [Choose-your-goal prompt catalog](docs/usage-prompts.md#choose-your-goal)
 - [Optional editable prompt picker for VS Code](docs/prompt-picker.md)
@@ -152,15 +152,8 @@ Linux/macOS interactive mode:
    `COPILOT-AUDIT-PROMPT.txt` with the path filled in. Follow the
    [Copilot Chat quick start](docs/quick-start.md#interactive-setup-for-github-copilot-chat)
    to review and submit it yourself.
-3. For specialist reviews or Scout delivery, choose **More options** (`2`).
-   The [16 catalog workflows](docs/prompt-picker.md#picker-names) are still
-   available by category, number and ID. Setup installs the required skills and
-   writes `SCOUT-AUDIT-COMMAND.txt`; replace its placeholders before pasting it
-   into Scout. Delivery email is optional; Teams notification is opt-in when
-   you provide an email. Use **B** to go back from a category submenu or **0**
-   to cancel setup. Set `NO_COLOR=1` to disable terminal colors.
 
-Neither path runs the audit or sends anything.
+Setup does not run the audit or send anything.
 
 Already installed? Use the [prompt picker](docs/prompt-picker.md) or copy a
 catalog template, then add any missing skill directories.
