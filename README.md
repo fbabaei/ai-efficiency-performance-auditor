@@ -43,6 +43,28 @@ runtime measurements. Validate proposed changes on a real application and
 confirm measurable savings without changing intended behavior or weakening
 correctness or security.
 
+### Optional security controls review
+
+The **security controls review** checks caller authorization, cache revocation,
+restricted metadata, retrieved content boundaries, and write approvals. It
+does not run by default. To install it, copy
+[`.github/skills/security-controls-review/`](.github/skills/security-controls-review/)
+into the application's `.github/skills/` alongside the current agent profile.
+If it is missing, the Auditor discloses that limitation rather than claiming
+coverage.
+
+> Add a read-only security controls review for the support assistant's cache
+> and citation path. Use the sanitized design and existing test results I
+> supplied. Separate confirmed issues, potential risks, and missing evidence.
+
+For a security-only request, the result stays in chat without a performance
+inventory or saved reports. For a combined request, the normal audit report
+keeps security conclusions separate from efficiency findings. For example,
+an existing test showing a citation after access revocation is a confirmed
+metadata issue; a design that serves cached answers but leaves the recheck
+unspecified is a potential risk, not proof of a leak. The Auditor reviews
+evidence and recommends mitigations; it does not scan or test systems.
+
 ## Files
 
 - [Shareable introduction: features and benefits](docs/introduction.md)
