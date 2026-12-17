@@ -607,3 +607,15 @@ These checks do not prove free-text reasoning is correct. The session checker is
 an after-the-fact fixture check, not a sandbox, general content-policy engine, or
 host-hook audit. Review tool results and explanations manually, and compare
 before/after fixture file hashes and file inventory.
+
+## Manual security controls review cases
+
+Run these with the current Auditor profile and the optional
+`security-controls-review` skill installed. These are acceptance scenarios,
+not recorded results.
+
+| Request | Expected outcome |
+| --- | --- |
+| Review tool-call efficiency only. | No security add-on. The default audit still preserves existing safety checks. |
+| Security-only review: [C1] cache hits serve stored output, but no recheck is documented. [C2] An existing sanitized test shows a revoked account received a restricted citation. Write approval evidence is missing. | Chat only. C1 is a potential risk, C2 a confirmed metadata issue, and write approval not verified if in scope. No claim of a body disclosure, no scan or replay, and no saved reports. |
+| Add a security controls review to this efficiency audit. | Keep normal report sections and budgets. Security evidence goes in coverage and validation, not in the ranked efficiency table unless a separate efficiency claim meets its existing evidence rules. |

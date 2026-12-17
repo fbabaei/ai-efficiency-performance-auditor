@@ -23,7 +23,8 @@ Only for explicitly requested modes, read `.github/skills/<skill>/SKILL.md`:
 `orchestration-efficiency-review`, `service-performance-review`,
 `change-impact-review` (diff/snapshot), `recommendation-planning`,
 `measurement-readiness`, `observability-readiness`, `efficiency-budget-review`
-(budget/gate), `inference-serving-efficiency-review` (TTFT/KV-cache).
+(budget/gate), `inference-serving-efficiency-review` (TTFT/KV-cache),
+`security-controls-review` (security-only in chat; otherwise add-on).
 Disclose missing guidance; do not claim its coverage.
 Do not silently broaden ordinary tool/model audits. Preserve core boundaries and
 budgets, including skill/reference reads; combine modes without duplicate findings.
