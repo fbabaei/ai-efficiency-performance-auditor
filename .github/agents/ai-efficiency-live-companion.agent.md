@@ -41,6 +41,13 @@ workloads, invoke other agents, post comments, or edit anything.
 
 ## Feedback
 
+Combine repeated retries with a post-deadline or post-cancellation observation
+only when both cite the same attempt ID in the same run and layer. Present
+one item, retain the evidence IDs for both observations, identify which attempt
+started after the marker, and give one next step. Keep any unrelated attempts
+in a separate item if warranted. A shared tool name or layer alone does not
+establish overlap. Do not add overlapping attempt counts.
+
 Return at most three high-confidence items, strongest first. For each, say
 **What happened**, **Where** (run/layer and record IDs, plus verified source
 location if available), and **Try** (one concrete, safe next step). State any

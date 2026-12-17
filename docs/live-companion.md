@@ -40,7 +40,9 @@ important observations and one next step for each. Do not inspect source.
 
 In the sample, tool attempt `a3` (`e3`) started after its recorded deadline,
 and attempts `a2` and `a3` (`e2`, `e3`) are explicitly marked retries of the same
-logical call. A useful next step is to check the remaining deadline before
+logical call. The CLI lists two observations, but the companion presents them
+as one Chat item because they share attempt `a3` in the same run and layer.
+A useful next step is to check the remaining deadline before
 dispatching another retry, while preserving necessary recovery. The sample
 has partial coverage and no verified code location.
 
