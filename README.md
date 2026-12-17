@@ -4,7 +4,8 @@ Evidence-backed review of AI application efficiency, performance and reliability
 safeguards.
 
 **New here?** Start with the [plain-language quick start](docs/quick-start.md):
-install the agent, review one flow, then add optional modules when needed.
+install the agent and [select your first audit prompt](docs/quick-start.md#vs-code-prompt-picker).
+Copy-and-paste prompts are available if you don't use the picker.
 
 **Developer and author:** Fereydoun Babaei.
 

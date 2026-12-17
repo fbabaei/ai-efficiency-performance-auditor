@@ -4,13 +4,23 @@ Think of this agent as a **reviewer for your AI application**. It looks for
 unnecessary AI/tool calls, repeated work and performance risks, then explains
 what to improve and why. It recommends changes; it does not implement them.
 
-**Start with Quick source triage on one flow.** You need VS Code with GitHub
-Copilot enabled and custom-agent support. You do not need traces, Python, Scout,
-Microsoft 365 Copilot, or optional skills.
+## Choose an audit
 
-Already have a local run to review? Try the
-[Live Companion](#live-companion-feedback-after-a-local-run) for quick feedback
-instead of a full audit.
+Choose based on the evidence you have and the result you need:
+
+| What you have or need | Choose | Bring |
+|---|---|---|
+| One code path and a quick answer | [Quick source triage](#run-quick-source-triage) | The file where one AI request starts. No trace needed; findings stay in Chat. |
+| One completed run and quick feedback | [Live Companion](#live-companion-feedback-after-a-local-run) | The run ID and sanitized feedback for that run. |
+| Broader coverage, a baseline, or shareable reports | [Full source-only audit](#full-source-only-audit) | One flow and its entry point. Start with source; request a trace-based review separately if you have eligible sanitized evidence and need runtime measurements. |
+
+In VS Code, use the [prompt picker](#vs-code-prompt-picker) to select your
+prompt instead of copying it. The linked examples also work without the picker.
+
+You don't need to run the Live Companion before a full audit. If a concern
+from one run repeats or needs broader investigation, bring it to the full
+Auditor. For source triage, you need VS Code with Copilot custom-agent support,
+but no traces, Python, Scout, Microsoft 365 Copilot, or optional skills.
 
 ## Interactive setup for GitHub Copilot Chat
 
@@ -19,7 +29,7 @@ Desktop, or in the GitHub mobile app. The audit runs in Copilot Chat in VS Code
 with GitHub Copilot and custom-agent support enabled.
 
 1. If the auditor is already installed in your application checkout, skip to
-   [Run Quick source triage](#run-quick-source-triage). Otherwise, run the
+   [VS Code prompt picker](#vs-code-prompt-picker). Otherwise, run the
    [interactive bootstrap](../README.md#one-command-bootstrap-for-new-users-auto-shell).
    From a full auditor checkout, use `.\scripts\bootstrap-auditor.cmd -Interactive`
    on Windows or `bash ./scripts/bootstrap-auditor.sh --interactive` on macOS/Linux.
@@ -29,19 +39,35 @@ with GitHub Copilot and custom-agent support enabled.
    `src/app.py`). You do not need traces or optional skills.
 3. Setup installs the agent and prepares `COPILOT-AUDIT-PROMPT.txt`. It does
    not send the prompt or run an audit. The generated draft is for a **full
-   source-only audit**, not Quick source triage. Use the Chat prompt below
-   for triage instead.
+   source-only audit**, not Quick source triage. Choose triage in the picker
+   or use the manual prompt below.
 
 Prefer not to use the script? [Install the base agent manually](#manual-installation)
 instead.
+
+## VS Code prompt picker
+
+1. Install the separate [VS Code prompt picker](prompt-picker.md) and open
+   your application checkout.
+2. In the Command Palette (`Ctrl+Shift+P`), run **Auditor: Start Audit**.
+   Choose **Quick source triage**, **Live Companion**, or **Full source-only
+   audit**, then select the entry-point file or enter the completed run ID.
+3. Confirm **Insert draft**. Select the matching agent in Chat. For Live
+   Companion, paste the sanitized feedback for that run yourself. Review the
+   draft and any attachments, then send it yourself.
+
+Already know the template you want? Use **Auditor: Insert Prompt** and search
+by goal or name, such as `/audit-start`. The picker inserts editable text;
+it doesn't select the agent, install skills, attach evidence, or send messages.
 
 ## Run Quick source triage
 
 Open the **application checkout** in VS Code and select **AI Efficiency &
 Performance Auditor** in Copilot Chat. If the agent does not appear, reload the
 window and check that its definition is in `.github/agents/` in that checkout.
-Pick one file where an AI request begins. Replace `src/app.py` below with the
-path to that file relative to your application checkout, then send:
+Use **Auditor: Start Audit > Quick source triage** and pick the file where one
+AI request begins. Without the picker, replace `src/app.py` with the path
+relative to your application checkout, then send:
 
 ```text
 Use Quick source triage starting at src/app.py.
@@ -82,8 +108,10 @@ run when you ask; it doesn't monitor your editor or create reports.
 python -m auditor_tools live-feedback .\examples\advanced\live-execution.json --run-id run-1 --confirm-sanitized
 ```
 
-In Copilot Chat, send “Review `run-1` using the sanitized feedback below and
-suggest one next step per observation,” with the JSON output pasted below it.
+Use **Auditor: Start Audit > Live Companion** and enter `run-1`. Without the
+picker, type “Review `run-1` using the sanitized feedback below and suggest
+one next step per observation.” Either way, paste the JSON output below the
+prompt before sending it.
 Expect up to three observations, such as repeated retries or an attempt that
 started after its deadline. Sanitize your export before running or sharing it:
 `--confirm-sanitized` does not remove sensitive data.
@@ -102,10 +130,9 @@ checkout does not give it access to a separate application checkout.
 
 ### Full source-only audit
 
-If you used the bootstrap default, open `COPILOT-AUDIT-PROMPT.txt` in the
-application checkout. The entry-point path is already filled in; review the
-draft and send it in Copilot Chat with the auditor selected. If you don't have
-a generated draft, use this prompt instead:
+Use **Auditor: Start Audit > Full source-only audit** and choose the
+entry-point file. Without the picker, use `COPILOT-AUDIT-PROMPT.txt` if the
+bootstrap generated it. If you don't have a generated draft, use this prompt:
 
 Choose **one flow**, such as answering a search question or processing an AI
 request. Replace the placeholder below with the actual entry-point path in
@@ -138,16 +165,6 @@ For a full audit, expect two Markdown files in the application's `reports/` fold
 Existing files are preserved. If the host cannot save reports, the agent should
 explain that and provide the Markdown in Chat. If it cannot identify an auditable
 target, it explains what is missing instead of creating a successful-looking audit.
-
-### VS Code prompt picker
-
-After installing the base agent, install the separate
-[VS Code prompt picker](prompt-picker.md). In the Command Palette, choose
-[**Auditor: Start Audit**](prompt-picker.md#start-a-guided-audit), then
-**More options > Quick source triage**. Pick the entry-point file and review
-the draft before sending it. For a raw template, use **Auditor: Insert Prompt**
-and select a template such as `/audit-start` for the full source-only audit.
-The picker does not select the agent, install skills, or send messages.
 
 ### Specialist reviews
 
