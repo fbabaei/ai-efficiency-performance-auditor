@@ -9,10 +9,11 @@ A separate, optional VS Code extension that inserts one of the auditor's
    in the application repository you want to review.
 2. Select that agent in Copilot Chat. Finish or copy any existing Chat draft.
 3. Open the Command Palette (`Ctrl+Shift+P`) and run **Auditor: Start Audit**.
-   In a single local application folder, choose the source-only review and
-   pick the file where one AI request starts. **More options** guides you
-   through quick Chat-only triage, comparing two reports, reviewing a saved diff,
-   or summarizing a report.
+   In a single local application folder, choose **Quick source triage** or
+   **Full source-only audit** and pick the entry-point file. For **Live Companion**,
+   enter the completed run ID, select the separately installed companion
+   agent, and paste the sanitized feedback into the draft yourself.
+   **More options** covers comparing reports, reviewing a diff, and summarizing a report.
 4. Confirm the scope and draft replacement. The selected paths are filled in.
    Review attachments and agent selection, then press **Enter** yourself.
 

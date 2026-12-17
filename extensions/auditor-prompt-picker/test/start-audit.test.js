@@ -30,7 +30,8 @@ async function fixture(t, { goal, files = [], scenario, confirm = true, multiple
     window: {
       async showQuickPick(items, { title }) {
         events.push(["menu", title, items.map(({ label }) => label)]);
-        return goal ? items[title === "Auditor: Start Audit" ? 1 : goal - 1] : items[0];
+        const command = goal ?? "audit-start";
+        return items.find((item) => item.command === command) ?? items.find((item) => item.command === "more");
       },
       async showOpenDialog(options) {
         events.push(["file", options]);
@@ -56,10 +57,10 @@ async function fixture(t, { goal, files = [], scenario, confirm = true, multiple
   return events;
 }
 
-test("the first option fills the source-only draft and confirms scope before unsent insertion", async (t) => {
+test("the full source-only option confirms scope before unsent insertion", async (t) => {
   const events = await fixture(t, { files: ["main flow.py"] });
   assert.deepEqual(events.map(([event]) => event), ["menu", "file", "confirm", "execute"]);
-  assert.deepEqual(events[0][2], ["Find unnecessary AI work", "More options"]);
+  assert.deepEqual(events[0][2], ["Quick source triage", "Live Companion", "Full source-only audit", "More options"]);
   assert.match(events[2][1], /replaces any existing Chat draft.*`main flow\.py`.*code and configuration only/);
   assert.equal(events[2][2].modal, true);
   const [, command, { query, isPartialQuery }] = events[3];
@@ -71,7 +72,7 @@ test("the first option fills the source-only draft and confirms scope before uns
 });
 
 test("quick triage inserts a short Chat-only request, with no report writes", async (t) => {
-  const events = await fixture(t, { goal: 1, files: ["main flow.py"] });
+  const events = await fixture(t, { goal: "triage", files: ["main flow.py"] });
   assert.match(events.find(([event]) => event === "confirm")[1], /No traces, commands, workloads, files written or preview/);
   assert.deepEqual(events.at(-1), ["execute", "workbench.action.chat.open", {
     query: "Use source triage for one AI request flow starting at `main flow.py`. Return the verdict in Chat only.",
@@ -79,16 +80,26 @@ test("quick triage inserts a short Chat-only request, with no report writes", as
   }]);
 });
 
+test("Live Companion drafts one run without reading or attaching evidence", async (t) => {
+  const events = await fixture(t, { goal: "live", scenario: " run-1 " });
+  assert.deepEqual(events.map(([event]) => event), ["menu", "scenario", "confirm", "execute"]);
+  assert.match(events[2][1], /Select AI Efficiency Live Companion.*sanitized feedback/);
+  const { query, isPartialQuery } = events[3][2];
+  assert.equal(isPartialQuery, true);
+  assert.match(query, /completed run `run-1`.*only the sanitized feedback/);
+  assert.match(query, /Do not inspect source, open artifacts, run commands, or create reports/);
+});
+
 test("specialist drafts bind the selected evidence and keep their original safeguards", async (t) => {
   const cases = [
-    [{ goal: 2, files: ["before.md", "after.md"], scenario: "Answer a question" },
+    [{ goal: "audit-compare", files: ["before.md", "after.md"], scenario: "Answer a question" },
       /Baseline: `before\.md`\nCandidate: `after\.md`\nScenario: Answer a question/, /audit-comparison/],
-    [{ goal: 3, files: ["change.patch"] }, /`change\.patch`/, /change-impact-review/],
-    [{ goal: 4, files: ["before.md"] }, /`before\.md`/, /one new Executive Summary/],
+    [{ goal: "audit-change", files: ["change.patch"] }, /`change\.patch`/, /change-impact-review/],
+    [{ goal: "audit-summary", files: ["before.md"] }, /`before\.md`/, /one new Executive Summary/],
   ];
   for (const [options, expected, scope] of cases) {
     const events = await fixture(t, options);
-    assert.deepEqual(events[1][2], ["Quick source triage", "Compare two audits", "Review a change", "Summarize a report"]);
+    assert.deepEqual(events[1][2], ["Compare two audits", "Review a change", "Summarize a report"]);
     assert.match(events.find(([event]) => event === "confirm")[1], scope);
     const { query, isPartialQuery } = events.at(-1)[2];
     assert.equal(isPartialQuery, true);
@@ -101,12 +112,15 @@ test("specialist drafts bind the selected evidence and keep their original safeg
 test("invalid selections and cancellation leave the Chat draft untouched", async (t) => {
   const cases = [
     [{ files: ["../outside.md"] }, /inside the application folder/],
-    [{ goal: 4, files: ["linked/report.md"], linked: true }, /inside the application folder/],
-    [{ goal: 3, files: ["before.md"] }, /\.diff or \.patch/],
-    [{ goal: 2, files: ["before.md", "before.md"] }, /two different/],
+    [{ goal: "audit-summary", files: ["linked/report.md"], linked: true }, /inside the application folder/],
+    [{ goal: "audit-change", files: ["before.md"] }, /\.diff or \.patch/],
+    [{ goal: "audit-compare", files: ["before.md", "before.md"] }, /two different/],
     [{ multipleRoots: true }, /one local application folder/],
     [{ files: [] }, null],
-    [{ goal: 2, files: ["before.md", "after.md"] }, null],
+    [{ goal: "audit-compare", files: ["before.md", "after.md"] }, null],
+    [{ goal: "live", scenario: "run-1\nextra text" }, /Enter a run ID/],
+    [{ goal: "live" }, null],
+    [{ goal: "live", scenario: "run-1", confirm: false }, null],
     [{ files: ["main flow.py"], confirm: false }, null],
   ];
   for (const [options, expected] of cases) {

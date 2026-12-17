@@ -2,12 +2,13 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { confirmAndInsertDraft, reportDraftError } = require("./insert-prompt");
 
-const source = { label: "Find unnecessary AI work", description: "Source only", command: "audit-start" };
-const more = { label: "More options", description: "Quick triage, reports and diffs", command: "more" };
+const source = { label: "Full source-only audit", description: "Broader review with shareable reports", command: "audit-start" };
+const more = { label: "More options", description: "Compare reports, review a diff, or summarize", command: "more" };
 const compare = { label: "Compare two audits", command: "audit-compare" };
 const change = { label: "Review a change", command: "audit-change" };
 const summary = { label: "Summarize a report", command: "audit-summary" };
-const triage = { label: "Quick source triage", description: "Short verdict in Chat only", command: "triage" };
+const triage = { label: "Quick source triage", description: "One code path, no trace or report", command: "triage" };
+const live = { label: "Live Companion", description: "Feedback on one completed run with sanitized evidence", command: "live" };
 const markdown = { Markdown: ["md", "markdown"] };
 const patches = { "Diff or patch": ["diff", "patch"] };
 
@@ -60,13 +61,36 @@ async function startAudit(vscode, loadCatalog) {
     }
     const folder = folders[0].uri;
     const root = await fs.realpath(folder.fsPath);
-    let goal = await vscode.window.showQuickPick([source, more], { title: "Auditor: Start Audit" });
+    let goal = await vscode.window.showQuickPick([triage, live, source, more], {
+      title: "Auditor: Start Audit",
+      placeHolder: "Choose based on your evidence and the result you need",
+    });
     if (goal?.command === more.command) {
-      goal = await vscode.window.showQuickPick([triage, compare, change, summary], { title: "Auditor: More options" });
+      goal = await vscode.window.showQuickPick([compare, change, summary], { title: "Auditor: More options" });
     }
     if (!goal) return;
     const pick = (title, filters) => selectFile(vscode, folder, root, title, filters);
     const ref = (file) => "`" + file + "`";
+    if (goal.command === live.command) {
+      const validateInput = (text) => /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(text.trim())
+        ? undefined : "Enter a run ID using letters, digits, dots, underscores, colons, or hyphens.";
+      const run = await vscode.window.showInputBox({
+        title: "Which completed run should the Live Companion review?",
+        prompt: "Enter the run ID from your sanitized export, not the evidence itself.",
+        validateInput,
+      });
+      if (run === undefined) return;
+      const error = validateInput(run);
+      if (error) throw new Error(error);
+      await confirmAndInsertDraft(vscode,
+        `Review completed run ${ref(run.trim())} using only the sanitized feedback I paste below. ` +
+        "Return up to three cited observations and one next step for each in Chat. " +
+        "Do not inspect source, open artifacts, run commands, or create reports.\n\n",
+        "Select AI Efficiency Live Companion and paste only the sanitized feedback for this run before sending. " +
+        "The picker does not read or attach evidence.",
+      );
+      return;
+    }
     if (goal.command === triage.command) {
       const file = await pick("Choose the file where one AI request starts");
       if (!file) return;
