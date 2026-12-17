@@ -13,6 +13,7 @@ Choose based on the evidence you have and the result you need:
 | One code path and a quick answer | [Quick source triage](#run-quick-source-triage) | The file where one AI request starts. No trace needed; findings stay in Chat. |
 | One completed run and quick feedback | [Live Companion](#live-companion-feedback-after-a-local-run) | The run ID and sanitized feedback for that run. |
 | Broader coverage, a baseline, or shareable reports | [Full source-only audit](#full-source-only-audit) | One flow and its entry point. Start with source; request a trace-based review separately if you have eligible sanitized evidence and need runtime measurements. |
+| An access, cache, citation, or approval concern | [Security controls review](#review-security-controls) | One named control or code path and any sanitized design notes or existing test results. |
 
 In VS Code, use the [prompt picker](#vs-code-prompt-picker) to select your
 prompt instead of copying it. The linked examples also work without the picker.
@@ -20,13 +21,18 @@ prompt instead of copying it. The linked examples also work without the picker.
 You don't need to run the Live Companion before a full audit. If a concern
 from one run repeats or needs broader investigation, bring it to the full
 Auditor. For source triage, you need VS Code with Copilot custom-agent support,
-but no traces, Python, Scout, Microsoft 365 Copilot, or optional skills.
+but no traces, Python, Microsoft 365 Copilot, or optional skills.
 
 ## Interactive setup for GitHub Copilot Chat
 
 The setup script runs in a local terminal, not on GitHub.com, in GitHub
 Desktop, or in the GitHub mobile app. The audit runs in Copilot Chat in VS Code
 with GitHub Copilot and custom-agent support enabled.
+
+There are two folders: the **Auditor checkout**, where you get the installer
+and optional extension, and the **application checkout**, which contains the
+code you want to review. Open the application checkout in VS Code when you
+run an audit.
 
 1. If the auditor is already installed in your application checkout, skip to
    [VS Code prompt picker](#vs-code-prompt-picker). Otherwise, run the
@@ -47,14 +53,26 @@ instead.
 
 ## VS Code prompt picker
 
-1. Install the separate [VS Code prompt picker](prompt-picker.md) and open
-   your application checkout.
-2. In the Command Palette (`Ctrl+Shift+P`), run **Auditor: Start Audit**.
-   Choose **Quick source triage**, **Live Companion**, or **Full source-only
-   audit**, then select the entry-point file or enter the completed run ID.
-3. Confirm **Insert draft**. Select the matching agent in Chat. For Live
-   Companion, paste the sanitized feedback for that run yourself. Review the
-   draft and any attachments, then send it yourself.
+1. Install the separate [VS Code prompt picker](prompt-picker.md#install).
+   If you already have the updated `.vsix`, run **Extensions: Install from
+   VSIX...**, select the `.vsix`, and reload the window. Installing the picker
+   does not install or update either audit agent.
+2. Open one local application folder in VS Code. Press `Ctrl+Shift+P`, run
+   **Auditor: Start Audit**, and look for the audit menu first.
+3. Choose **Quick source triage** or **Full source-only audit**. The Windows
+   file picker opens next: choose the file inside your application where the
+   request starts, such as a route handler or agent entry point. If you choose
+   **Live Companion** instead, enter a completed run ID; it does not open a
+   file picker.
+4. Confirm **Insert draft**. In Copilot Chat, select **AI Efficiency &
+   Performance Auditor** for either source review, or **AI Efficiency Live
+   Companion** for a completed run. For Live Companion, paste the sanitized
+   feedback yourself. Review the draft and any attachments, then press
+   **Enter** to send. Cancel if you want to keep your current Chat draft.
+
+If a file dialog opens before the audit menu, press `Esc`, run **Developer:
+Reload Window**, and try **Auditor: Start Audit** again. If the menu still
+doesn't match, reinstall the updated VSIX or use the manual prompts on this page.
 
 Already know the template you want? Use **Auditor: Insert Prompt** and search
 by goal or name, such as `/audit-start`. The picker inserts editable text;
@@ -169,8 +187,54 @@ target, it explains what is missing instead of creating a successful-looking aud
 ### Specialist reviews
 
 Skills are optional checklists for the reviewer. Install and explicitly
-request only the ones you need. The bootstrap's **More options** menu offers
-additional workflows and Scout delivery.
+request only the ones you need.
+
+#### Review security controls
+
+Use this opt-in review to check how the application protects a specific flow.
+It is not a vulnerability scanner or penetration test, and it is not run by
+the default efficiency audit.
+
+1. Install or update the [main Auditor profile](#manual-installation). Copy the
+   whole [security-controls-review directory](../.github/skills/security-controls-review/)
+   from the Auditor checkout to `.github/skills/security-controls-review/`
+   in the application checkout. Verify that `SKILL.md` is inside that directory.
+2. Select **AI Efficiency & Performance Auditor** in Copilot Chat, not Live
+   Companion. Type the request directly in Chat; you don't need the picker.
+3. Name one control or code path and include relevant sanitized design notes
+   or existing test results if available. Remove credentials, private payloads,
+   and restricted identifiers before sharing. If you reference an evidence
+   file, identify the exact path and confirm it is sanitized in Chat.
+
+For example:
+
+```text
+Use security-controls-review on our support assistant's cache and citation path.
+Use only this sanitized design excerpt and the existing test evidence below.
+Check whether cached answers and citations respect current caller permissions.
+For each control, give the status, evidence, impact, and the smallest mitigation
+or next piece of evidence needed. Return the review in Chat only.
+Do not run commands, scan systems, replay requests, or create report files.
+```
+
+The review can also cover identity at each source, whether retrieved content
+can influence permissions or actions, and whether required write approvals are
+enforced. Read the statuses as follows:
+
+| Status | Meaning |
+|---|---|
+| **Confirmed issue** | Supplied evidence shows a control defect or an observed failure. A design defect alone does not prove a disclosure occurred. |
+| **Potential risk** | A concrete path exists, but its enforcement or outcome is uncertain. Example: the design shows cache hits but not whether access is rechecked. |
+| **Not verified** | There is too little evidence to assess the control. This is not a pass. |
+| **Supported** | The evidence supports the control for the reviewed scope only. |
+
+A security-only review stays in Chat. To include it in a full audit, add
+“Also use `security-controls-review` for the cache and citation path” to your
+audit request. The reports keep security conclusions separate from ranked
+efficiency findings. If the skill is missing, install it before relying on
+security-review coverage. No confirmed issue is not security clearance.
+
+#### Other optional reviews
 
 For a useful next step, copy the whole
 [recommendation-planning directory](../.github/skills/recommendation-planning/)
